@@ -1,0 +1,16 @@
+# Cours et enonce (documents du professeur)
+*.pdf
+
+# Base de donnees (a telecharger depuis le site du cours)
+*.zip
+data/
+
+# Executables et fichiers de compilation
+*.exe
+*.o
+rf
+
+# Fichiers systeme / editeur
+.DS_Store
+__MACOSX/
+.vscode/
