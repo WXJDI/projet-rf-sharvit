@@ -10,14 +10,18 @@ Prérequis : `g++` (C++17) et `make`. Sous Windows, utiliser `mingw32-make`
 (fourni avec MinGW/WinLibs), avec Git installé.
 
 ```bash
-make          # compile -> build/rf
-make run      # compile puis lance sur les 6 premières classes
+make          # compile les programmes de apps/ dans build/
+make run      # compile puis lance les expériences
 make test     # compile et lance les tests
 make clean    # supprime build/
 ```
 
-Options du programme : `build/rf [dossier_Signatures] [nbClasses]`, par exemple
-`build/rf data/=SharvitB2/=Signatures 18`.
+Programmes :
+
+| Programme | Rôle |
+|---|---|
+| `build/check_data [dossier] [nbClasses]` | Étape 1 : lecture des 5 descripteurs, vérification de la normalisation |
+| `build/experiments [dossier] [--csv]` | Étapes 2 à 4 : k-means, protocoles, courbes précision/rappel, 6/12/18 classes. `--csv` écrit les résultats dans `results/` |
 
 ## Données
 
@@ -32,40 +36,51 @@ pour obtenir `data/=SharvitB2/=Signatures/` (sous-dossiers `=ART`, `=GFD`,
 include/rf/            En-têtes (.h) : ce que chaque module propose
   core/                Sample, Dataset : structures de base, sans dépendance
   io/                  DescriptorLoader : lecture des fichiers de signatures
-  preprocessing/       Normalizer : min-max, z-score
+  preprocessing/       Normalizer : aucune, min-max, z-score
   distance/            DistanceMetric : L1, L2, Lp (Minkowski)
-  classification/      (à venir) k-NN, vote majoritaire          — partie A
-  clustering/          (à venir) k-means                          — partie B
-  evaluation/          (à venir) matrice de confusion, métriques, précision/rappel
-  protocol/            (à venir) découpages apprentissage/test
+  protocol/            Splitter : Leave-One-Out, k-fold stratifié
+  classification/      KnnClassifier (k-NN), MajorityVote (règle de vote)
+  clustering/          KMeans (k-means, k-means++)
+  evaluation/          ConfusionMatrix, ClusteringEvaluation, PrecisionRecall
+  experiment/          Évaluations complètes : k-NN et vote selon un protocole
 src/                   Implémentations (.cpp), même arborescence que include/rf/
-apps/main.cpp          Programme principal (expériences)
-tests/                 Tests (un exécutable par fichier, lancés par `make test`)
+apps/                  Programmes (un fichier = un exécutable)
+tests/                 Tests (un fichier = un exécutable, lancés par `make test`)
+results/               Résultats des expériences (CSV, graphiques)
 docs/                  Cours, énoncé, organisation (PDF non versionnés)
 data/                  Base SharvitB2 (non versionnée)
 build/                 Fichiers compilés (non versionnés)
 ```
 
-Ajouter un fichier `.cpp` dans un sous-dossier de `src/` ou dans `tests/` suffit :
-le Makefile le trouve tout seul.
+Ajouter un fichier `.cpp` dans un sous-dossier de `src/`, dans `apps/` ou dans
+`tests/` suffit : le Makefile le trouve tout seul.
 
 ## Principes de conception
 
-- **Un module = une responsabilité.** Lire les fichiers, normaliser, mesurer
-  une distance, classer, évaluer sont séparés. Les dépendances vont dans un seul
-  sens : `core` ← `io`, `preprocessing`, `distance` ← classifieurs ← `apps`.
-- **Strategy.** Les éléments à comparer dans les expériences sont des
-  interfaces avec plusieurs implémentations interchangeables : `Normalizer`
-  (aucune, min-max, z-score) et `DistanceMetric` (L1, L2, Lp). Viendront ensuite
-  `Classifier` et le découpage apprentissage/test. Ajouter une variante revient
-  à écrire une classe, sans modifier le code qui l'utilise (principe ouvert/fermé).
+- **Un module = une responsabilité.** Les dépendances vont dans un seul sens :
+  `core` ← `io`, `preprocessing`, `distance` ← `protocol`, `classification`,
+  `clustering`, `evaluation` ← `experiment` ← `apps`.
+- **Strategy.** Ce qu'on compare dans les expériences est une interface avec
+  plusieurs implémentations interchangeables : `Normalizer` (aucune, min-max,
+  z-score), `DistanceMetric` (L1, L2, Lp) et `Splitter` (Leave-One-Out, k-fold).
+  Le k-NN reçoit une distance, les évaluations reçoivent un protocole : ajouter
+  une variante revient à écrire une classe, sans modifier le code qui l'utilise
+  (principe ouvert/fermé).
 - **Factory.** `makeNormalizer(type)` et `makeDistance(p)` créent la bonne
-  implémentation à partir d'un paramètre, utile pour boucler sur les
-  configurations d'une expérience.
+  implémentation à partir d'un paramètre.
 - **Registre.** Les descripteurs sont déclarés en un seul endroit
   (`knownDescriptors()`).
 - **Pas de fuite d'information.** Une normalisation s'apprend (`fit`) sur
   l'ensemble d'apprentissage seulement, puis s'applique (`transform`) à
-  l'apprentissage et au test.
+  l'apprentissage et au test (`prepareFold`).
 - Noms de code en anglais, commentaires en français. Tout est dans l'espace de
   noms `rf`.
+
+## Limite connue : reproductibilité du k-means
+
+Le k-means tire ses centres de départ au hasard, avec une graine fixe (42). Mais
+`std::uniform_int_distribution` et `std::uniform_real_distribution` ne sont pas
+calculées de la même façon par toutes les bibliothèques C++ (libstdc++ sous
+Linux/MinGW, libc++ sous macOS) : avec la même graine, les résultats du k-means
+peuvent différer d'une machine à l'autre. Les k-NN et le vote, eux, sont
+déterministes.

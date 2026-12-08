@@ -1,8 +1,8 @@
 # Makefile - Projet RF (SharvitB2)
 #
-#   make         compile le programme principal  -> build/rf
-#   make run     compile puis lance le programme (6 classes)
-#   make test    compile et lance les tests      -> build/tests/...
+#   make         compile les programmes de apps/  -> build/check_data, build/experiments
+#   make run     compile puis lance les experiences
+#   make test    compile et lance les tests        -> build/tests/...
 #   make clean   supprime le dossier build/
 #
 # Sous Windows : utiliser `mingw32-make` (fourni avec MinGW/WinLibs) avec Git
@@ -27,7 +27,9 @@ BUILD := build
 LIB_SRC := $(wildcard src/*/*.cpp)
 LIB_OBJ := $(LIB_SRC:%.cpp=$(BUILD)/%.o)
 
-APP      := $(BUILD)/rf$(EXE)
+# Un programme par fichier de apps/, un test par fichier de tests/
+APP_SRC  := $(wildcard apps/*.cpp)
+APPS     := $(APP_SRC:apps/%.cpp=$(BUILD)/%$(EXE))
 TEST_SRC := $(wildcard tests/*.cpp)
 TESTS    := $(TEST_SRC:%.cpp=$(BUILD)/%$(EXE))
 
@@ -35,12 +37,12 @@ TESTS    := $(TEST_SRC:%.cpp=$(BUILD)/%$(EXE))
 # Garde les .o intermediaires (sinon make les supprime et recompile a chaque fois)
 .SECONDARY:
 
-all: $(APP)
+all: $(APPS)
 
-$(APP): $(BUILD)/apps/main.o $(LIB_OBJ)
+$(APPS): $(BUILD)/%$(EXE): $(BUILD)/apps/%.o $(LIB_OBJ)
 	$(CXX) $^ -o $@ $(LDFLAGS)
 
-$(BUILD)/tests/%$(EXE): $(BUILD)/tests/%.o $(LIB_OBJ)
+$(TESTS): $(BUILD)/tests/%$(EXE): $(BUILD)/tests/%.o $(LIB_OBJ)
 	$(CXX) $^ -o $@ $(LDFLAGS)
 
 # Compilation d'un .cpp en .o (le dossier de sortie est cree au besoin)
@@ -48,8 +50,8 @@ $(BUILD)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-run: $(APP)
-	./$(APP)
+run: $(BUILD)/experiments$(EXE)
+	./$<
 
 test: $(TESTS)
 	@for t in $(TESTS); do echo "== $$t"; ./$$t || exit 1; done

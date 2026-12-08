@@ -3,17 +3,23 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace rf {
 
-// En dessous de ce seuil, une composante est consideree comme constante
-static constexpr double kEpsilon = 1e-12;
+// En dessous de ce seuil, une composante est consideree comme constante.
+// Composantes quasi constantes : 1er coefficient de SA (~ 1 +/- 1e-5), derniere
+// composante nulle d'ART. Seuil 1e-4 pour ne pas amplifier le bruit d'arrondi.
+static constexpr double kEpsilon = 1e-4;
 
 // Formule commune aux deux normalisations : (x - a) / b.
-// Une composante constante (ex. 1er coefficient de SA ~ 1) est mise a 0 :
-// elle n'apporte aucune information pour distinguer les classes.
+// Une composante constante est mise a 0 : elle n'apporte aucune information
+// pour distinguer les classes.
 static void scale(Sample& sample, const std::vector<double>& offset,
                   const std::vector<double>& divisor) {
+    if (sample.features.size() != divisor.size())
+        throw std::runtime_error(
+            "Normalizer::transform appele sans fit() ou avec une dimension incompatible");
     for (size_t j = 0; j < sample.features.size(); ++j)
         sample.features[j] = divisor[j] > kEpsilon ? (sample.features[j] - offset[j]) / divisor[j]
                                                    : 0.0;
@@ -76,5 +82,7 @@ std::unique_ptr<Normalizer> makeNormalizer(NormalizationType type) {
         default:                        return std::make_unique<IdentityNormalizer>();
     }
 }
+
+std::string normalizationName(NormalizationType type) { return makeNormalizer(type)->name(); }
 
 }  // namespace rf
