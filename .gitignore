@@ -9,6 +9,8 @@ data/
 *.exe
 *.o
 rf
+rf_b
+tests_b
 
 # Fichiers systeme / editeur
 .DS_Store

@@ -103,10 +103,13 @@ void Normaliseur::fit(const std::vector<Sample>& app) {
 
 void Normaliseur::apply(Sample& s) const {
     if (type == TypeNorm::Aucune) return;
+    if (s.x.size() != b.size()) {
+        throw std::runtime_error("Normaliseur::apply appele sans fit() ou avec une dimension incompatible");
+    }
     for (size_t j = 0; j < s.x.size(); ++j) {
-        // Composante constante (ex. 1er coefficient de SA ~ 1) : on la met a 0,
-        // elle n'apporte aucune information discriminante.
-        s.x[j] = (b[j] > 1e-12) ? (s.x[j] - a[j]) / b[j] : 0.0;
+        // Composante quasi constante (ex. 1er coefficient de SA ~ 1 +/- 1e-5, ou derniere
+        // composante nulle d'ART) : seuil 1e-4 pour eviter d'amplifier le bruit d'arrondi.
+        s.x[j] = (b[j] > 1e-4) ? (s.x[j] - a[j]) / b[j] : 0.0;
     }
 }
 
