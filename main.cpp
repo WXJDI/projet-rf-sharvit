@@ -1,5 +1,6 @@
 // main.cpp - Etape 1 : lecture et normalisation des donnees SharvitB2
-// Compilation : g++ -std=c++17 -O2 -Wall main.cpp data.cpp -o rf
+// Compilation : g++ -std=c++17 -O2 -Wall -static main.cpp data.cpp knn.cpp -o rf
+//   (-static : evite l'erreur de DLL libstdc++ au lancement sous Windows/MinGW)
 // Execution   : ./rf [dossier_Signatures] [nbClasses]
 #include "data.h"
 
