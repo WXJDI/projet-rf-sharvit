@@ -69,6 +69,9 @@ private:
 enum class NormalizationType { None, MinMax, ZScore };
 std::unique_ptr<Normalizer> makeNormalizer(NormalizationType type);
 
+// Nom affichable d'un type de normalisation : "aucune", "min-max", "z-score"
+std::string normalizationName(NormalizationType type);
+
 }  // namespace rf
 
 #endif

@@ -1,10 +1,8 @@
-// main.cpp - Programme principal du projet RF (base SharvitB2)
+// check_data.cpp - Verification de la lecture des donnees (base SharvitB2)
 //
-// Pour l'instant : lecture des 5 descripteurs et verification de la
-// normalisation. Les experiences (k-NN, vote, k-means) seront ajoutees ici.
+// Lecture des 5 descripteurs et verification de la normalisation (etape 1).
 //
-// Compilation : make          Execution : make run
-//   ou directement : build/rf [dossier_Signatures] [nbClasses]
+// Compilation : make          Execution : build/check_data [dossier_Signatures] [nbClasses]
 #include "rf/io/DescriptorLoader.h"
 #include "rf/preprocessing/Normalizer.h"
 
