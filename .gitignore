@@ -1,14 +1,15 @@
-# Cours et enonce (documents du professeur)
+# Documents (cours, enonce, organisation) : ranges dans docs/, non versionnes
 *.pdf
 
-# Base de donnees (a telecharger depuis le site du cours)
+# Base de donnees (a telecharger depuis le site du cours, cf. README)
 *.zip
 data/
 
-# Executables et fichiers de compilation
+# Compilation (objets, executables) : tout est genere dans build/
+build/
 *.exe
 *.o
-rf
+*.d
 
 # Fichiers systeme / editeur
 .DS_Store
