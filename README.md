@@ -22,6 +22,7 @@ Programmes :
 |---|---|
 | `build/check_data [dossier] [nbClasses]` | Étape 1 : lecture des 5 descripteurs, vérification de la normalisation |
 | `build/experiments [dossier] [--csv]` | Étapes 2 à 4 : k-means, protocoles, courbes précision/rappel, 6/12/18 classes. `--csv` écrit les résultats dans `results/` |
+| `build/knn_study [dossier] [--csv]` | Partie A : choix de k et de la distance du k-NN (2a), vote avec les meilleurs réglages (2c), taux de reconnaissance et F-mesure (3b), effet du protocole sur 6 et 18 classes (4a). `--csv` écrit les résultats dans `results/` (sortie complète : `results/knn_study_sortie.txt`) |
 
 ## Données
 
@@ -42,7 +43,8 @@ include/rf/            En-têtes (.h) : ce que chaque module propose
   classification/      KnnClassifier (k-NN), MajorityVote (règle de vote)
   clustering/          KMeans (k-means, k-means++)
   evaluation/          ConfusionMatrix, ClusteringEvaluation, PrecisionRecall
-  experiment/          Évaluations complètes : k-NN et vote selon un protocole
+  experiment/          Évaluations complètes : k-NN et vote selon un protocole,
+                       résultats pli par pli (ProtocolStudy)
 src/                   Implémentations (.cpp), même arborescence que include/rf/
 apps/                  Programmes (un fichier = un exécutable)
 tests/                 Tests (un fichier = un exécutable, lancés par `make test`)
