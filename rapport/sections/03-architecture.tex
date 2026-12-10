@@ -1,0 +1,58 @@
+\section{Architecture du code}
+\label{sec:archi}
+
+Notre première version tenait dans quelques gros fichiers, avec un \texttt{main} qui faisait tout. Dès que nous avons voulu comparer plusieurs distances, normalisations et protocoles, chaque nouvelle expérience obligeait à copier et modifier des boucles entières. Nous avons donc réorganisé le projet avant de lancer les expériences.
+
+\subsection{Découpage en modules}
+
+Le code (environ 2\,200 lignes pour la bibliothèque, 800 pour les programmes et 350 pour les tests) est rangé en modules, chacun avec une seule responsabilité. Les en-têtes sont dans \texttt{include/rf/<module>/} et les implémentations dans \texttt{src/<module>/}. La figure~\ref{fig:archi} montre les dépendances : elles vont toujours dans le même sens, du bas vers le haut, et il n'y a pas de cycle.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, fill=#1, minimum height=0.7cm, minimum width=2.3cm, font=\small},
+      box/.default={white},
+      arr/.style={-{Stealth[length=2mm]}, black!60}]
+    \node[box=black!8]  (core)    at (0,0)      {core};
+    \node[box=blue!8]   (io)      at (-5.2,1.4) {io};
+    \node[box=blue!8]   (prep)    at (-2.6,1.4) {preprocessing};
+    \node[box=blue!8]   (dist)    at (0,1.4)    {distance};
+    \node[box=blue!8]   (eval)    at (2.6,1.4)  {evaluation};
+    \node[box=blue!8]   (clust)   at (5.2,1.4)  {clustering};
+    \node[box=green!10] (proto)   at (-2.6,2.8) {protocol};
+    \node[box=green!10] (classif) at (0,2.8)    {classification};
+    \node[box=orange!12, minimum width=3cm] (exp) at (-1.3,4.2) {experiment};
+    \node[box=red!8, minimum width=7cm] (apps) at (0,5.6) {apps : check\_data, experiments, knn\_study};
+    \foreach \m in {io,prep,dist,eval,clust} \draw[arr] (\m.south) -- (core);
+    \draw[arr] (proto) -- (prep);
+    \draw[arr] (classif) -- (dist);
+    \draw[arr] (exp.south -| proto) -- (proto);
+    \draw[arr] (exp.south -| classif) -- (classif);
+    \draw[arr] (exp.east) -| (eval.north);
+    \draw[arr] (apps.south -| exp) -- (exp);
+    \draw[arr] (apps.west) -| (io.north);
+    \draw[arr] (apps.east) -| (clust.north);
+  \end{tikzpicture}
+  \caption{Modules du projet et leurs dépendances (une flèche signifie «~utilise~»).}
+  \label{fig:archi}
+\end{figure}
+
+Les noms parlent d'eux-mêmes : \texttt{core} contient les structures de base (\texttt{Sample}, \texttt{Dataset}), \texttt{protocol} les découpages apprentissage/test, \texttt{evaluation} la matrice de confusion et les autres métriques, et \texttt{experiment} assemble le tout («~tel classifieur, avec tel protocole~»). Les programmes de \texttt{apps/} ne font qu'appeler ces fonctions et afficher les résultats.
+
+\subsection{Quelques choix de conception}
+
+\paragraph{Des interfaces pour ce qui varie.}
+Les trois choses que nous voulions faire varier dans les expériences sont la distance, la normalisation et le protocole. Chacune est une petite interface avec plusieurs implémentations (c'est le patron \emph{Stratégie}). Le k-NN, par exemple, ne sait pas quelle distance il utilise : il reçoit un objet \texttt{DistanceMetric} (dont dérivent \texttt{ManhattanDistance}, \texttt{EuclideanDistance} et \texttt{MinkowskiDistance}) et appelle sa méthode \texttt{compute(x, y)}.
+Grâce à cela, comparer L1, L2 et L3 revient à changer un paramètre, sans toucher au classifieur. De la même façon, \texttt{evaluateKnn} reçoit un \texttt{Splitter} : passer du Leave-One-Out au 4-fold, c'est changer d'objet. Pour l'étude du protocole (4a), nous avions besoin des résultats pli par pli ; nous avons simplement écrit un \texttt{Splitter} qui renvoie un seul pli, et réutilisé les fonctions existantes sans les modifier.
+
+\paragraph{Des fabriques et un registre.}
+\texttt{makeDistance(p)} et \texttt{makeNormalizer(type)} construisent le bon objet à partir d'un paramètre. La liste des descripteurs (nom, dossier, extension) est écrite à un seul endroit, dans \texttt{knownDescriptors()}. Ajouter un sixième descripteur ou une nouvelle distance ne demande donc d'ajouter du code qu'à un endroit.
+
+\paragraph{Des résultats reproductibles.}
+À distance égale, le k-NN garde l'ordre d'origine des voisins (\texttt{std::stable\_sort}), les égalités de votes sont tranchées par une règle fixe, et le k-means utilise une graine fixe. Relancer un programme redonne exactement les mêmes chiffres (avec une réserve pour le k-means, voir section~\ref{sec:difficultes}).
+
+\subsection{Compilation et tests}
+
+Un \texttt{Makefile} compile tout le projet avec \texttt{make} ; il trouve tout seul les fichiers, donc ajouter un \texttt{.cpp} dans \texttt{src/}, \texttt{apps/} ou \texttt{tests/} suffit. Trois programmes sont produits : \texttt{check\_data} (lecture et normalisation), \texttt{experiments} (k-means, protocoles, courbes précision/rappel, 6/12/18 classes) et \texttt{knn\_study} (étude du k-NN, du vote et de l'effet du protocole). Avec l'option \texttt{--csv}, ils écrivent leurs résultats dans \texttt{results/}, et un petit script Python en tire les graphiques.
+
+\texttt{make test} lance six programmes de tests (environ 80 vérifications). Nous avons tenu à tester nos métriques sur les exercices corrigés du cours : la matrice de confusion de la slide~11 et la courbe précision/rappel de la slide~14 du chapitre «~Évaluation~» redonnent bien les valeurs attendues. Cela nous a rassurés sur les formules avant de les appliquer à nos propres résultats.

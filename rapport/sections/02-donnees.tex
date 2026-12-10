@@ -1,0 +1,73 @@
+\section{Les données et leur lecture (étape 1)}
+\label{sec:donnees}
+
+\subsection{La base SharvitB2}
+
+La figure~\ref{fig:classes} montre le premier échantillon de chaque classe. On voit tout de suite que certaines classes se ressemblent : le chameau (C4) et l'éléphant (C8) sont deux quadrupèdes, la voiture (C5) et le camion (C7) ont des silhouettes proches. Les 6 premières classes, sur lesquelles nous travaillons d'abord, sont plutôt faciles à séparer, à part la forme allongée C3 qui ressemble à une voiture vue de loin.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{classes_sharvit}
+  \caption{Premier échantillon (\texttt{sXXn001.pgm}) de chacune des 18 classes de SharvitB2.}
+  \label{fig:classes}
+\end{figure}
+
+\subsection{Les cinq descripteurs}
+
+Chaque forme \texttt{SxxNyyy} est décrite par un fichier texte par descripteur, avec une valeur par ligne. Le tableau~\ref{tab:descripteurs} résume ce que nous avons trouvé en lisant les 1080 fichiers (5 descripteurs $\times$ 216 formes).
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l l c c}
+    \toprule
+    Descripteur & Principe & Dimension & Valeurs brutes (6 classes) \\
+    \midrule
+    ART & transformée angulaire radiale (MPEG-7) & 36 & $[0 \,;\, 0{,}89]$ \\
+    GFD & descripteur de Fourier générique (MPEG-7) & 100 & $[0{,}0001 \,;\, 0{,}89]$ \\
+    SA  & signature angulaire (barycentre--contour + FFT) & 20 & $[0{,}0001 \,;\, 1]$ \\
+    YNG & signature structurelle (squelette) & 29 & $[0{,}0004 \,;\, 0{,}54]$ \\
+    ZRK & moments de Zernike & 18 & $[0{,}007 \,;\, 10\,800]$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Les cinq descripteurs fournis (valeurs mesurées par \texttt{build/check\_data}).}
+  \label{tab:descripteurs}
+\end{table}
+
+Deux choses nous ont frappés. D'abord, ZRK n'est pas du tout à la même échelle que les autres : une de ses composantes monte jusqu'à $10^4$, alors que tout le reste est entre 0 et 1. Avec une distance euclidienne, cette composante écrase toutes les autres. Ensuite, certaines composantes sont presque constantes sur toute la base (la première de SA et la dernière d'ART), ce qui pose un problème au moment de normaliser (voir plus bas).
+
+\subsection{Lecture des fichiers}
+
+La lecture est faite par la classe \texttt{DescriptorLoader}. Pour chaque descripteur, elle connaît le nom du sous-dossier et l'extension des fichiers (\texttt{=Zernike7} et \texttt{.zrk.txt} pour ZRK, par exemple). Elle construit le nom \texttt{s01n001}, \texttt{s01n002}\ldots, lit les valeurs et vérifie que toutes les formes ont la même dimension.
+
+Nous avons eu une mauvaise surprise : quelques fichiers de l'archive ont un nom mal formé, par exemple \texttt{s05n011.zrkt.txt} au lieu de \texttt{s05n011.zrk.txt}. Plutôt que de renommer les fichiers à la main (ce qui aurait rendu le programme dépendant de notre copie de la base), le chargeur cherche, si le nom attendu n'existe pas, un fichier qui commence par \texttt{s05n011.} :
+
+\begin{lstlisting}
+// Si le nom attendu n'existe pas, on cherche un fichier commencant par "sXXnYYY."
+std::string path = folder + "/" + stem + extension;
+if (fs::exists(path)) return path;
+const std::string prefix = stem + ".";
+for (const auto& entry : fs::directory_iterator(folder))
+    if (entry.path().filename().string().rfind(prefix, 0) == 0)
+        return entry.path().string();
+\end{lstlisting}
+
+Le chargeur lève une exception claire si un fichier manque, est vide ou contient une valeur non numérique. Un test (\texttt{tests/test\_data.cpp}) vérifie que les 1080 fichiers sont bien lus.
+
+\subsection{Normalisation}
+
+Vu les écarts d'échelle, nous avons prévu trois options : aucune normalisation, la normalisation \emph{min-max} (chaque composante ramenée dans $[0,1]$) et le \emph{z-score} (moyenne nulle, écart-type 1). Deux points nous ont demandé un peu de réflexion.
+
+\begin{itemize}
+  \item \textbf{Les composantes constantes.} Si le minimum et le maximum d'une composante sont presque égaux, la formule $(x-\min)/(\max-\min)$ divise par un nombre quasi nul et fait exploser des différences qui ne sont que du bruit. Nous mettons ces composantes à 0 (seuil $10^{-4}$) : elles n'aident de toute façon pas à séparer les classes.
+  \item \textbf{La normalisation fait partie de l'apprentissage.} Le minimum, le maximum, la moyenne et l'écart-type doivent être calculés sur les données d'apprentissage seulement, puis appliqués tels quels aux données de test. Sinon, on utilise des informations sur l'échantillon de test pour le classer, ce qui fausse légèrement l'évaluation. C'est la fonction \texttt{prepareFold} qui s'en charge pour chaque découpage :
+\end{itemize}
+
+\begin{lstlisting}
+auto normalizer = makeNormalizer(normalization);
+normalizer->fit(data.train);        // parametres appris sur l'apprentissage seul
+normalizer->transform(data.train);
+normalizer->transform(data.test);   // memes parametres appliques au test
+\end{lstlisting}
+
+Nous verrons dans la suite que la «~bonne~» normalisation dépend du descripteur : ART, GFD et ZRK marchent mieux bruts avec le k-NN, alors que YNG gagne à être normalisé.

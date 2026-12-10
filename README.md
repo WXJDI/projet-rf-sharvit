@@ -13,6 +13,7 @@ Prérequis : `g++` (C++17) et `make`. Sous Windows, utiliser `mingw32-make`
 make          # compile les programmes de apps/ dans build/
 make run      # compile puis lance les expériences
 make test     # compile et lance les tests
+make rapport  # compile le rapport LaTeX -> rapport/rapport.pdf (latexmk requis)
 make clean    # supprime build/
 ```
 
@@ -63,6 +64,7 @@ src/                   Implémentations (.cpp), même arborescence que include/r
 apps/                  Programmes (un fichier = un exécutable)
 tests/                 Tests (un fichier = un exécutable, lancés par `make test`)
 scripts/               Scripts Python des graphiques
+rapport/               Rapport LaTeX (main.tex, sections/, figures/) et rapport.pdf
 results/               Résultats des expériences (CSV, graphiques)
 docs/                  Cours, énoncé, organisation (PDF non versionnés)
 data/                  Base SharvitB2 (non versionnée)

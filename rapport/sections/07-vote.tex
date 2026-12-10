@@ -1,0 +1,79 @@
+\section{Le vote majoritaire (étape 2c)}
+\label{sec:vote}
+
+\subsection{Principe}
+
+L'idée du vote est simple : les cinq descripteurs ne voient pas les formes de la même façon, donc ils ne se trompent pas forcément sur les mêmes formes. Pour une forme de test, chaque descripteur a son propre k-NN, avec son propre réglage, et donne une classe. La classe qui reçoit le plus de voix l'emporte.
+
+Avec cinq votants et six classes, il peut y avoir des égalités (par exemple 2 voix, 2 voix et 1 voix). Nous avons testé deux règles de départage :
+\begin{itemize}
+  \item \textbf{score de confiance} : chaque votant apporte $\frac{\text{confiance}}{1 + d_{min}}$, où la confiance est la part de ses $k$ voisins qui ont voté pour sa classe et $d_{min}$ la distance au plus proche d'entre eux. Un votant sûr de lui et très proche d'une forme connue pèse plus ;
+  \item \textbf{plus proche voisin} : parmi les classes à égalité, on garde celle qui a été proposée avec la plus petite distance.
+\end{itemize}
+
+
+Le programme compte aussi les cas d'égalité et les cas où les cinq descripteurs sont unanimes, ce qui permet de voir à quel point le vote «~travaille~».
+
+\subsection{Résultats sur 6 classes}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l c c c c c}
+    \toprule
+    Configuration des votants & $T_{reco}$ (\%) & $F$ & Égalités & Unanimes \\
+    \midrule
+    $k=1$, $L_2$, normalisation adaptée & 100,00 & 1,000 & 0 & 55 / 72 \\
+    $k=1$, $L_2$, tout en min-max       & 98,61  & 0,987 & 0 & 53 / 72 \\
+    $k=3$, $L_1$, normalisation adaptée & 100,00 & 1,000 & 0 & 53 / 72 \\
+    meilleur réglage de chaque descripteur & 100,00 & 1,000 & 0 & 61 / 72 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Vote majoritaire des 5 descripteurs, 6 classes, LOO (les deux règles de départage donnent ici les mêmes résultats).}
+  \label{tab:vote6}
+\end{table}
+
+Sur 6 classes, le vote est parfait dans presque toutes les configurations. Le chiffre intéressant est la colonne «~unanimes~» : les cinq descripteurs ne sont d'accord que pour 55 formes sur 72, et pourtant le vote ne se trompe jamais. Autrement dit, sur 17 formes, au moins un descripteur se trompe, mais jamais assez pour faire basculer la majorité. C'est exactement ce qu'on attend d'une combinaison : SA se trompe souvent, mais il est en minorité. Avec le meilleur réglage de chaque descripteur, l'unanimité monte à 61 formes, ce qui montre que chaque descripteur pris seul est devenu meilleur. Il n'y a aucune égalité sur 6 classes, donc la règle de départage n'a pas d'effet ici. Elle en aura sur 18 classes.
+
+\subsection{Courbes précision/rappel (3c)}
+
+Pour tracer une courbe précision/rappel du vote, il ne suffit pas d'une classe : il faut un classement des 71 autres formes. Nous avons donc fusionné les classements des cinq descripteurs de trois façons :
+\begin{itemize}
+  \item \textbf{VoteTopK} : une forme candidate gagne une voix pour chaque descripteur qui la place dans ses 12 premières (départage par la somme des rangs) ;
+  \item \textbf{Borda} : on additionne les rangs donnés par chaque descripteur ;
+  \item \textbf{CombSUM} : on additionne les distances, ramenées entre 0 et 1 pour chaque requête et chaque descripteur.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.53\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{courbe_pr_k12}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.44\textwidth}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{l c c c c}
+      \toprule
+      Méthode & $P@1$ & $P@12$ & MAP & AUC \\
+      \midrule
+      ART       & 1,000 & 0,868 & 0,945 & 0,925 \\
+      GFD       & 1,000 & 0,865 & 0,935 & 0,918 \\
+      SA        & 0,819 & 0,506 & 0,461 & 0,384 \\
+      YNG       & 0,972 & 0,828 & 0,887 & 0,858 \\
+      ZRK       & 0,972 & 0,824 & 0,886 & 0,852 \\
+      \midrule
+      VoteTopK  & 0,972 & \textbf{0,881} & 0,951 & 0,931 \\
+      Borda     & 0,972 & 0,837 & 0,895 & 0,871 \\
+      CombSUM   & 0,986 & 0,876 & \textbf{0,951} & \textbf{0,936} \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}
+  \caption{Courbes précision/rappel ($K=12$, 6 classes, LOO, normalisation adaptée) et, à droite, précision aux rangs 1 et 12, MAP et AUC des cinq descripteurs et des trois fusions.}
+  \label{fig:pr}
+\end{figure}
+
+Les courbes confirment le classement des descripteurs : ART et GFD bruts sont les meilleurs, YNG et ZRK suivent de près, et SA est très loin derrière (sa précision passe de 0,82 au rang 1 à 0,51 au rang 12). La fusion VoteTopK et la fusion CombSUM font mieux que le meilleur descripteur seul (AUC 0,931 et 0,936 contre 0,925 pour ART, figure~\ref{fig:pr}). Le gain est modeste, mais il est obtenu alors que SA, très mauvais, fait partie des votants. Borda fait moins bien : en additionnant les rangs, une forme très mal classée par SA est pénalisée autant que si tous les descripteurs la jugeaient mauvaise. CombSUM est moins sensible à ce problème, parce qu'il travaille sur les distances et pas sur les rangs : une petite différence de distance chez SA ne pèse pas beaucoup.
+
+La courbe a une forme particulière : la précision du vote VoteTopK reste au-dessus de 0,96 jusqu'au rang 10, puis chute au rang 12. C'est logique : il n'y a que 11 formes pertinentes par requête en LOO. Au rang 12, au moins une forme sur douze est donc forcément fausse, et la précision maximale est $11/12 \approx 0{,}92$.

@@ -1,0 +1,60 @@
+\section{Protocole de test et critères d'évaluation (étape 3)}
+\label{sec:protocole}
+
+\subsection{Les découpages possibles}
+
+Pour évaluer un classifieur supervisé, il faut le tester sur des formes qu'il n'a pas vues pendant l'apprentissage. Avec seulement 12 formes par classe, la question du découpage est délicate : chaque forme mise de côté pour le test est une forme de moins pour apprendre. Nous avons implémenté deux familles de protocoles.
+
+\begin{itemize}
+  \item \textbf{Validation croisée stratifiée en $n$ plis} ($n$-fold). Le pli $f$ teste les formes dont le numéro $yyy$ vérifie $(yyy-1) \bmod n = f$, et ce dans toutes les classes. Chaque classe est donc représentée de la même façon en apprentissage et en test. Avec 12 formes par classe, le 2-fold donne 6 formes d'apprentissage et 6 de test par classe, le 4-fold 9/3 et le 6-fold 10/2.
+  \item \textbf{Leave-One-Out} (LOO). Chaque forme est testée seule contre toutes les autres : 11 formes d'apprentissage par classe pour la forme testée, et autant de tests que de formes (72 sur 6 classes).
+\end{itemize}
+
+Nous avons choisi un découpage stratifié et déterministe plutôt qu'un tirage au hasard : sur une base aussi petite, un tirage malchanceux peut enlever presque toute une classe de l'apprentissage, et les résultats changeraient d'une exécution à l'autre.
+
+\subsection{Le choix du protocole (3a)}
+
+Le tableau~\ref{tab:protocoles6} compare les protocoles pour le 1-NN en distance L2 (ART et GFD bruts, les autres en min-max) et pour le vote.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l c c c c}
+    \toprule
+    Méthode & 2-fold (6/6) & 4-fold (9/3) & 6-fold (10/2) & LOO (11/1) \\
+    \midrule
+    ART & 100,00 & 100,00 & 100,00 & 100,00 \\
+    GFD & 100,00 & 100,00 & 100,00 & 100,00 \\
+    SA  & 75,00 & 77,78 & 83,33 & 81,94 \\
+    YNG & 97,22 & 97,22 & 97,22 & 97,22 \\
+    ZRK & 97,22 & 97,22 & 97,22 & 97,22 \\
+    Vote (5 descripteurs) & 100,00 & 100,00 & 100,00 & 100,00 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Taux de reconnaissance (\%) du 1-NN (L2) selon le protocole, 6 classes.}
+  \label{tab:protocoles6}
+\end{table}
+
+Sur 6 classes, le protocole change peu de chose, sauf pour SA, le descripteur le plus faible, qui gagne plus de 8 points entre le 2-fold et le 6-fold. Nous avons retenu le \textbf{Leave-One-Out comme protocole principal}, pour trois raisons :
+\begin{enumerate}
+  \item il garde le maximum de formes pour l'apprentissage (11 sur 12), ce qui compte beaucoup quand les classes sont aussi petites ;
+  \item il est entièrement déterministe : il n'y a qu'une seule façon de faire un LOO, donc aucun hasard dans le résultat ;
+  \item pour le k-NN, il ne coûte presque rien (il n'y a pas d'apprentissage à refaire, seulement des distances à calculer).
+\end{enumerate}
+Son défaut est connu : chaque test ne porte que sur une forme, donc on ne peut pas mesurer la stabilité d'un pli à l'autre. Nous utilisons donc aussi le 4-fold en complément, qui laisse 3 formes de test par classe et permet de voir la dispersion des résultats (section~\ref{sec:etude}).
+
+Pour le k-means, la question se pose différemment : c'est une méthode non supervisée, on l'évalue d'abord sur toute la base, sans découpage. Nous l'avons quand même testé en k-fold pour voir s'il généralise (section~\ref{sec:kmeans}).
+
+\subsection{Les critères d'évaluation (3b)}
+
+Pour tous les classifieurs, nous construisons une \textbf{matrice de confusion} commune : la ligne $i$ correspond à la vraie classe, la colonne $j$ à la classe prédite, comme dans le cours. Nous en tirons :
+\begin{itemize}
+  \item le \textbf{taux de reconnaissance} $T_{reco} = \frac{\text{formes bien classées}}{\text{total}}$ et le taux de confusion $1 - T_{reco}$ ;
+  \item pour chaque classe $i$, la précision $P_i = \frac{VP_i}{VP_i+FP_i}$ et le rappel $R_i = \frac{VP_i}{VP_i+FN_i}$ ;
+  \item la \textbf{F-mesure} $F = \frac{2PR}{P+R}$, calculée à partir des moyennes $P$ et $R$ sur les classes (formule du cours). Nous affichons aussi la moyenne des $F_i$ par classe, qui est très proche.
+\end{itemize}
+Sur notre base, toutes les classes ont le même effectif, donc la F-mesure suit de près le taux de reconnaissance. Elle devient intéressante quand les erreurs se concentrent sur quelques classes : une classe qui «~attire~» beaucoup de formes a une précision faible, ce que le taux global ne montre pas.
+
+\subsection{Courbes précision/rappel et AUC (3c)}
+
+Pour les courbes précision/rappel, chaque forme sert de requête (en LOO) et les 71 autres formes sont classées de la plus proche à la plus éloignée. On regarde les $K=12$ premières. Au rang $i$, la précision est la proportion de formes de la bonne classe parmi les $i$ premières, et le rappel est la proportion des 11 formes pertinentes déjà retrouvées. On fait la moyenne sur les 72 requêtes, puis on calcule l'aire sous la courbe (AUC) par la méthode des trapèzes. Nous donnons aussi la MAP (moyenne des précisions moyennes), qui récompense les classements où les bonnes formes arrivent en tête.
