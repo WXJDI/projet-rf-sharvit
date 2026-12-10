@@ -344,6 +344,11 @@ int main(int argc, char** argv) {
         // (6 en 2-fold, 11 en LOO) => les grandes valeurs de k sont penalisees
         std::cout << "\n--- Effet de k selon le protocole (6 classes, taux moyen des 5 descripteurs,\n"
                      "    distance et normalisation du meilleur reglage) ---\n";
+        std::ofstream csvKProto;
+        if (exportCsv) {
+            csvKProto.open("results/knn_k_selon_protocole_6.csv");
+            csvKProto << "protocole,k,t_reco_moyen\n";
+        }
         std::cout << "  Protocole ";
         for (int k : kValues) std::cout << "   k=" << std::left << std::setw(4) << k << std::right;
         std::cout << "\n";
@@ -358,6 +363,8 @@ int main(int argc, char** argv) {
                 }
                 std::cout << std::fixed << std::setprecision(2) << std::setw(8)
                           << sum / ds.size() * 100.0 << "%";
+                if (csvKProto.is_open())
+                    csvKProto << proto->name() << "," << k << "," << sum / ds.size() << "\n";
             }
             std::cout << "\n";
         }

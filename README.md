@@ -24,6 +24,20 @@ Programmes :
 | `build/experiments [dossier] [--csv]` | Étapes 2 à 4 : k-means, protocoles, courbes précision/rappel, 6/12/18 classes. `--csv` écrit les résultats dans `results/` |
 | `build/knn_study [dossier] [--csv]` | Partie A : choix de k et de la distance du k-NN (2a), vote avec les meilleurs réglages (2c), taux de reconnaissance et F-mesure (3b), effet du protocole sur 6 et 18 classes (4a). `--csv` écrit les résultats dans `results/` (sortie complète : `results/knn_study_sortie.txt`) |
 
+Graphiques de la partie A (Python, avec `pandas` et `matplotlib`) :
+
+```bash
+build/knn_study --csv            # produit les CSV dans results/
+python scripts/plot_partie_a.py  # écrit results/partie_a_*.png
+```
+
+| Image | Contenu |
+|---|---|
+| `partie_a_effet_k.png` | Taux de reconnaissance du k-NN selon k (2a) |
+| `partie_a_distances.png` | Comparaison des distances L1, L2, L3 (2a) |
+| `partie_a_k_selon_protocole.png` | Effet de k selon le protocole de test (4a) |
+| `partie_a_protocoles_18.png` | Effet du protocole sur 18 classes, avec la dispersion entre plis (4a) |
+
 ## Données
 
 La base n'est pas versionnée. Télécharger les signatures depuis
@@ -48,6 +62,7 @@ include/rf/            En-têtes (.h) : ce que chaque module propose
 src/                   Implémentations (.cpp), même arborescence que include/rf/
 apps/                  Programmes (un fichier = un exécutable)
 tests/                 Tests (un fichier = un exécutable, lancés par `make test`)
+scripts/               Scripts Python des graphiques
 results/               Résultats des expériences (CSV, graphiques)
 docs/                  Cours, énoncé, organisation (PDF non versionnés)
 data/                  Base SharvitB2 (non versionnée)
