@@ -2,16 +2,16 @@
 
 Ce dossier présente le travail que nous avons mené en binôme sur la base de formes SharvitB2. La base contient 18 classes d'objets (oiseau, os, chameau, voiture, tortue\ldots) avec 12 images binaires par classe, soit 216 formes. Les formes d'une même classe ne sont pas identiques : elles sont tournées, déformées, parfois vues sous un autre angle, et c'est ce qui rend la base intéressante malgré sa petite taille.
 
-Les images ne sont pas utilisées directement. Pour chaque forme, cinq descripteurs classiques ont déjà été calculés (ART, GFD, SA, YNG et ZRK). Le but du projet est de voir comment ces représentations se comportent une fois associées à un classifieur. Nous avons implémenté en C++ les trois approches demandées :
+Chaque forme est décrite par cinq descripteurs déjà calculés (ART, GFD, SA, YNG et ZRK), et le but est de voir comment ils se comportent avec un classifieur. Nous avons implémenté en C++ :
 \begin{itemize}
   \item les \textbf{k plus proches voisins} (k-NN), approche supervisée ;
   \item les \textbf{nuées dynamiques} (k-means), approche non supervisée ;
   \item un \textbf{vote majoritaire} qui combine les cinq descripteurs ;
   \item et, en plus (étape 2d, facultative), un \textbf{SVM} à noyau RBF, pour comparer.
 \end{itemize}
-Comme le demande l'énoncé, toute la mise au point se fait sur les 6 premières classes, puis nous regardons ce qui se passe avec 12 et 18 classes.
+Comme le demande l'énoncé, la mise au point se fait sur les 6 premières classes, puis nous passons à 12 et 18 classes.
 
 \paragraph{Organisation du binôme.}
-Nous nous sommes réparti le travail dès le début, mais les frontières ont un peu bougé en cours de route. \etudiantA{} s'est occupé de la lecture des données, des distances, de l'architecture du code, de l'étude du k-NN et du vote (choix de $k$, de la distance, F-mesure) de l'effet du protocole (4a) et du SVM (2d). \etudiantB{} s'est occupé du k-means et de son évaluation, de la matrice de confusion commune, de la première version du k-NN et du vote, des courbes précision/rappel et de la comparaison 6/12/18 classes (4b). Le choix du protocole, la discussion et la conclusion ont été faits ensemble. Nous avons travaillé sur un dépôt Git commun, avec une branche par personne, et chacun a relu le code de l'autre.
+\etudiantA{} s'est occupé de la lecture des données, des distances, de l'architecture du code, de l'étude du k-NN et du vote (choix de $k$, de la distance, F-mesure) de l'effet du protocole (4a) et du SVM (2d). \etudiantB{} s'est occupé du k-means et de son évaluation, de la matrice de confusion commune, de la première version du k-NN et du vote, des courbes précision/rappel et de la comparaison 6/12/18 classes (4b). Le choix du protocole, la discussion et la conclusion ont été faits ensemble. Nous avons travaillé sur un dépôt Git commun, et chacun a relu le code de l'autre.
 
 Tous les chiffres du rapport sont produits par les programmes du dépôt et se retrouvent dans le dossier \texttt{results/}.

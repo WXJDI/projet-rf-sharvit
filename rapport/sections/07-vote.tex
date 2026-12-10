@@ -53,10 +53,10 @@ Pour tracer une courbe précision/rappel du vote, il ne suffit pas d'une classe 
       \bottomrule
     \end{tabular}
   \end{minipage}
-  \caption{Courbes précision/rappel ($K=12$, 6 classes, LOO, normalisation adaptée) et, à droite, précision aux rangs 1 et 12, MAP et AUC des cinq descripteurs et des trois fusions.}
+  \caption{Courbes précision/rappel ($K=12$, 6 classes, LOO) et indicateurs associés.}
   \label{fig:pr}
 \end{figure}
 
-Les courbes confirment le classement des descripteurs : ART et GFD bruts sont les meilleurs, YNG et ZRK suivent de près, et SA est très loin derrière (sa précision passe de 0,82 au rang 1 à 0,51 au rang 12). La fusion VoteTopK et la fusion CombSUM font mieux que le meilleur descripteur seul (AUC 0,931 et 0,936 contre 0,925 pour ART, figure~\ref{fig:pr}). Le gain est modeste, mais il est obtenu alors que SA, très mauvais, fait partie des votants. Borda fait moins bien : en additionnant les rangs, une forme très mal classée par SA est pénalisée autant que si tous les descripteurs la jugeaient mauvaise. CombSUM est moins sensible à ce problème, parce qu'il travaille sur les distances et pas sur les rangs : une petite différence de distance chez SA ne pèse pas beaucoup.
+Les courbes confirment le classement des descripteurs : ART et GFD en tête, YNG et ZRK juste derrière, SA très loin (précision de 0,82 au rang 1, 0,51 au rang 12). VoteTopK et CombSUM font mieux que le meilleur descripteur seul (AUC 0,931 et 0,936 contre 0,925 pour ART), malgré la présence de SA. Borda fait moins bien : en additionnant les rangs, une forme très mal classée par SA est lourdement pénalisée, alors que CombSUM, qui additionne des distances, y est moins sensible.
 
 La précision de VoteTopK reste au-dessus de 0,96 jusqu'au rang 10, puis chute au rang 12 : avec 11 formes pertinentes par requête, la précision au rang 12 ne peut pas dépasser $11/12 \approx 0{,}92$.

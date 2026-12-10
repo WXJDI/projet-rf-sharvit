@@ -13,10 +13,10 @@ Avec des centres tirés au hasard, il arrive que deux centres tombent dans la m�
 
 \subsection{Évaluer un clustering}
 
-Le k-means renvoie des numéros de clusters, pas des classes : le cluster 0 n'a aucune raison de correspondre à la classe 1. Avant de construire une matrice de confusion, il faut associer chaque cluster à une classe, sans que deux clusters reçoivent la même : nous cherchons l'association un-pour-un qui maximise le nombre de formes bien placées, avec l'\textbf{algorithme hongrois}. Nous calculons ensuite :
+Le k-means renvoie des numéros de clusters, pas des classes. Pour construire une matrice de confusion, nous associons chaque cluster à une classe différente, en maximisant le nombre de formes bien placées (\textbf{algorithme hongrois}). Nous calculons ensuite :
 \begin{itemize}
   \item la \textbf{pureté} : part des formes qui sont dans un cluster dominé par leur classe ;
-  \item l'\textbf{indice de Rand ajusté} (ARI), qui compte les paires de formes bien regroupées ou bien séparées, corrigé du hasard (0 pour un regroupement aléatoire, 1 pour un regroupement parfait) ;
+  \item l'\textbf{indice de Rand ajusté} (ARI), qui compte les paires de formes bien regroupées ou séparées, corrigé du hasard (0 : aléatoire, 1 : parfait) ;
   \item l'\textbf{information mutuelle normalisée} (NMI) entre clusters et classes ;
   \item la matrice de confusion, le taux de reconnaissance et la F-mesure après appariement.
 \end{itemize}
@@ -48,7 +48,7 @@ Le k-means renvoie des numéros de clusters, pas des classes : le cluster 0 n'a 
     \bottomrule
   \end{tabular}
   \end{minipage}
-  \caption{k-means sur 6 classes ($k$-means++, 30 relances, $L_2$). À gauche : pureté et ARI selon le nombre de clusters $k$ (ART et YNG). À droite : taux de reconnaissance après appariement et ARI pour $k=6$, selon la normalisation.}
+  \caption{k-means sur 6 classes : choix de $k$ (à gauche) et effet de la normalisation pour $k=6$ (à droite).}
   \label{fig:kmeans}
 \end{figure}
 

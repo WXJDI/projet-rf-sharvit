@@ -8,7 +8,7 @@ Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (section~\
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.64\textwidth]{partie_a_protocoles_18}
-  \caption{Effet du protocole sur 18 classes. Le point est le taux sur l'ensemble des plis, la barre va du pli le moins bon au meilleur.}
+  \caption{Effet du protocole sur 18 classes (barre : du pli le moins bon au meilleur).}
   \label{fig:proto18}
 \end{figure}
 
@@ -22,7 +22,7 @@ Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (section~\
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.46\textwidth]{partie_a_k_selon_protocole}
-  \caption{Taux moyen du k-NN (5 descripteurs) selon $k$ et le protocole (6 classes).}
+  \caption{Taux moyen du k-NN selon $k$ et le protocole (6 classes).}
   \label{fig:kproto}
 \end{figure}
 
@@ -54,31 +54,26 @@ Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (section~\
       \bottomrule
     \end{tabular}
   \end{minipage}
-  \caption{Taux de reconnaissance (\%) du k-NN et du vote selon le nombre de classes (LOO, $k=1$, $L_2$, normalisation adaptée), et perte entre 6 et 18 classes.}
+  \caption{Taux (\%) selon le nombre de classes (LOO, $k=1$) et perte entre 6 et 18 classes.}
   \label{fig:4b}
 \end{figure}
 
 Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu, mais de façon très inégale :
 \begin{itemize}
-  \item \textbf{GFD} est le plus stable (97,2\,\% sur 12 comme sur 18 classes). C'est le descripteur le plus riche (100 composantes) et il capte à la fois la forme globale et les détails du contour ;
-  \item \textbf{SA} s'effondre : il perd plus de 21 points et ne reconnaît plus que 60\,\% des formes. Une signature angulaire de 20 valeurs ne suffit pas à séparer 18 classes dont beaucoup ont des silhouettes compactes ;
-  \item \textbf{YNG} perd 11 points. Le squelette est sensible aux petites déformations du contour, qui créent ou suppriment des branches ;
-  \item \textbf{le vote} résiste le mieux, avec seulement 2,3 points de perte. Sur 18 classes, il fait mieux que chacun des descripteurs pris seul, alors que sur 6 classes il ne faisait qu'égaler les meilleurs.
+  \item \textbf{GFD} est le plus stable (97,2\,\% sur 12 comme sur 18 classes). C'est le descripteur le plus riche (100 composantes) ;
+  \item \textbf{SA} s'effondre : il perd 21 points : 20 valeurs ne suffisent pas à séparer 18 classes ;
+  \item \textbf{YNG} perd 11 points : le squelette est sensible aux petites déformations du contour ;
+  \item \textbf{le vote} résiste le mieux, (2,3 points de perte) et dépasse sur 18 classes chacun des descripteurs.
 \end{itemize}
 
 \begin{figure}[tbp]
   \centering
-  \begin{minipage}[c]{0.38\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{cm_vote_18}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.58\textwidth}
-    \caption{Matrice de confusion du vote sur 18 classes (LOO, normalisation adaptée). En bleu, les formes bien classées ; en orange, les 5 erreurs. Elles concernent des silhouettes proches : un chameau (C4) classé éléphant (C8), deux oiseaux (C1) classés camion (C7) et tortue (C18), une fourche (C10) classée camion, et une forme C16 classée cœur (C14). Seul le camion (C7) «~attire~» deux formes d'autres classes ; les erreurs sont dispersées, et la F-mesure (0,978) reste donc collée au taux de reconnaissance.}
-    \label{fig:cmvote}
-  \end{minipage}
+  \includegraphics[width=0.36\textwidth]{cm_vote_18}
+  \caption{Matrice de confusion du vote, 18 classes (en orange : les erreurs).}
+  \label{fig:cmvote}
 \end{figure}
 
-Sur 18 classes, le vote ne fait donc que 5 erreurs sur 216 (figure~\ref{fig:cmvote}). Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
+Sur 18 classes, le vote ne fait que 5 erreurs sur 216 (figure~\ref{fig:cmvote}), entre silhouettes proches : chameau et éléphant, oiseau et camion, fourche et camion\ldots Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
 
 \subsection{Discussion (4c)}
 
