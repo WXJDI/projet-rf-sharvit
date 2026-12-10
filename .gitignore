@@ -28,3 +28,4 @@ rapport/*.log
 rapport/*.out
 rapport/*.synctex.gz
 rapport/*.toc
+__pycache__/
