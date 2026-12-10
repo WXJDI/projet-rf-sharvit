@@ -20,6 +20,8 @@ PrecisionRecallResult computePrecisionRecall(const std::vector<int>& queryLabels
     res.queryCount = static_cast<int>(Q);
     res.curve.resize(K);
 
+    // Pour chaque rang i, on additionne la precision et le rappel de toutes les
+    // requetes. On divise par le nombre de requetes a la fin.
     std::vector<double> sumP(K, 0.0), sumR(K, 0.0);
     double sumAP = 0.0;
 
@@ -30,6 +32,8 @@ PrecisionRecallResult computePrecisionRecall(const std::vector<int>& queryLabels
         if (relevant <= 0)
             throw std::invalid_argument("relevantCounts doit etre strictement positif");
 
+        // hits compte les bons candidats (meme classe que la requete) vus jusqu'au rang i.
+        // ap additionne la precision a chaque rang ou on trouve un bon candidat.
         int hits = 0;
         double ap = 0.0;
         for (int i = 0; i < K; ++i) {
@@ -44,6 +48,7 @@ PrecisionRecallResult computePrecisionRecall(const std::vector<int>& queryLabels
         sumAP += ap / static_cast<double>(std::min(relevant, K));
     }
 
+    // Courbe moyenne sur toutes les requetes
     for (int i = 0; i < K; ++i) {
         res.curve[i].rank = i + 1;
         res.curve[i].precision = sumP[i] / static_cast<double>(Q);
@@ -72,6 +77,7 @@ PrecisionRecallResult computePrecisionRecall(const std::vector<int>& queryLabels
     return res;
 }
 
+// Ecrit les points de la courbe dans un CSV, pour tracer le graphique en Python
 void exportPrecisionRecallCsv(const std::string& path, const PrecisionRecallResult& result) {
     std::ofstream file(path);
     if (!file) throw std::runtime_error("Impossible d'ouvrir " + path + " en ecriture");

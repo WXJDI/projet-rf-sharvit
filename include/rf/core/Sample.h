@@ -13,14 +13,14 @@ namespace rf {
 // Un vecteur caracteristique : la forme decrite par une liste de nombres
 using FeatureVector = std::vector<double>;
 
-// Un echantillon = une image sXXnYYY de la base SharvitB2
+// Un echantillon correspond a une image sXXnYYY de la base SharvitB2
 struct Sample {
     int label = 0;            // XX  : classe (1..18)
     int index = 0;            // YYY : numero de l'echantillon dans la classe (1..12)
     FeatureVector features;   // vecteur caracteristique calcule par un descripteur
 };
 
-// Un jeu de donnees = tous les echantillons decrits par UN descripteur
+// Un jeu de donnees contient tous les echantillons decrits par un seul descripteur
 struct Dataset {
     std::string name;              // "ART", "GFD", "SA", "YNG", "ZRK"
     int dimension = 0;             // taille des vecteurs caracteristiques

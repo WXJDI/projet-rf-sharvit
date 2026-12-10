@@ -14,6 +14,7 @@ VoteConfig uniformVoteConfig(int k, double p, NormalizationType normalization) {
                       TieBreak::ConfidenceScore};
 }
 
+// ART et GFD restent bruts, les trois autres passent en min-max (voir le .h)
 VoteConfig adaptedVoteConfig(int k, double p) {
     using N = NormalizationType;
     return VoteConfig{{{k, p, N::None},     // ART
@@ -51,6 +52,7 @@ VoteEvaluation evaluateVote(const std::vector<Dataset>& datasets, int classCount
         // predictions[t][m] : prediction du descripteur m pour le t-ieme echantillon de test
         std::vector<std::vector<KnnPrediction>> predictions(fold.test.size(),
                                                             std::vector<KnnPrediction>(M));
+        // Chaque descripteur a son propre k-NN, avec sa propre normalisation
         for (size_t m = 0; m < M; ++m) {
             const KnnConfig& member = config.members[m];
             FoldData data = prepareFold(datasets[m].samples, fold, member.normalization);
@@ -60,6 +62,7 @@ VoteEvaluation evaluateVote(const std::vector<Dataset>& datasets, int classCount
                 predictions[t][m] = knn.predict(data.test[t].features);
         }
 
+        // Pour chaque forme de test, on fait voter les descripteurs
         for (size_t t = 0; t < fold.test.size(); ++t) {
             const VoteDecision decision = majorityVote(predictions[t], classCount, config.tieBreak);
             if (decision.tie) result.ties++;
@@ -101,6 +104,8 @@ PrecisionRecallResult evaluateVotePrecisionRecall(const std::vector<Dataset>& da
             knn.fit(std::move(data.train), 1);
 
             const std::vector<Neighbor> neighbors = knn.rankNeighbors(query);
+            // Distances ramenees entre 0 et 1, pour pouvoir les additionner
+            // d'un descripteur a l'autre (fusion CombSUM)
             const double dMin = neighbors.front().distance;
             const double dMax = neighbors.back().distance;
             const double span = (dMax - dMin > 1e-12) ? (dMax - dMin) : 1.0;
@@ -113,6 +118,7 @@ PrecisionRecallResult evaluateVotePrecisionRecall(const std::vector<Dataset>& da
             }
         }
 
+        // On trie les candidats selon la regle de fusion choisie
         std::vector<int> order(candidateCount);
         std::iota(order.begin(), order.end(), 0);
         std::sort(order.begin(), order.end(), [&](int a, int b) {
@@ -128,6 +134,7 @@ PrecisionRecallResult evaluateVotePrecisionRecall(const std::vector<Dataset>& da
             return normDistSum[a] < normDistSum[b];
         });
 
+        // Classes des K premiers candidats apres la fusion
         std::vector<int> topK;
         topK.reserve(K);
         for (int r = 0; r < K; ++r) topK.push_back(candidateLabel[order[r]]);

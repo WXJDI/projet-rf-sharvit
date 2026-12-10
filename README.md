@@ -1,31 +1,33 @@
-# Projet RF – Reconnaissance de formes sur SharvitB2
+# Projet RF : reconnaissance de formes sur SharvitB2
 
-Projet de M1 (Reconnaissance des Formes) : comparer cinq descripteurs de formes
-(ART, GFD, SA, YNG, ZRK) associés à des classifieurs (k-NN, k-means, vote
-majoritaire) sur la base SharvitB2 (18 classes × 12 images).
+Projet de M1 VMI (Reconnaissance des Formes). Le but est de comparer cinq
+descripteurs de formes (ART, GFD, SA, YNG, ZRK) avec plusieurs méthodes de
+classification (k-NN, k-means, vote majoritaire et SVM) sur la base SharvitB2,
+qui contient 18 classes de 12 images chacune.
 
 ## Compiler et lancer
 
-Prérequis : `g++` (C++17) et `make`. Sous Windows, utiliser `mingw32-make`
-(fourni avec MinGW/WinLibs), avec Git installé.
+Il faut `g++` (C++17) et `make`. Sous Windows, on utilise `mingw32-make`, qui
+est fourni avec MinGW ou WinLibs.
 
 ```bash
 make          # compile les programmes de apps/ dans build/
 make run      # compile puis lance les expériences
 make test     # compile et lance les tests
-make rapport  # compile le rapport LaTeX -> rapport/rapport.pdf (latexmk requis)
+make rapport  # compile le rapport LaTeX dans rapport/rapport.pdf (il faut latexmk)
 make clean    # supprime build/
 ```
 
-Programmes :
+Les programmes :
 
 | Programme | Rôle |
 |---|---|
-| `build/check_data [dossier] [nbClasses]` | Étape 1 : lecture des 5 descripteurs, vérification de la normalisation |
-| `build/experiments [dossier] [--csv]` | Étapes 2 à 4 : k-means, protocoles, courbes précision/rappel, 6/12/18 classes. `--csv` écrit les résultats dans `results/` |
-| `build/knn_study [dossier] [--csv]` | Partie A : choix de k et de la distance du k-NN (2a), vote avec les meilleurs réglages (2c), taux de reconnaissance et F-mesure (3b), effet du protocole sur 6 et 18 classes (4a). `--csv` écrit les résultats dans `results/` (sortie complète : `results/knn_study_sortie.txt`) |
+| `build/check_data [dossier] [nbClasses]` | Étape 1 : lit les 5 descripteurs et vérifie la normalisation |
+| `build/experiments [dossier] [--csv]` | Étapes 2 à 4 : k-means, protocoles, courbes précision/rappel, passage à 6, 12 et 18 classes. Avec `--csv`, les résultats sont aussi écrits dans `results/` |
+| `build/knn_study [dossier] [--csv]` | Partie A : choix de k et de la distance du k-NN (2a), vote avec les meilleurs réglages (2c), taux de reconnaissance et F-mesure (3b), effet du protocole sur 6 et 18 classes (4a). Avec `--csv`, les résultats sont aussi écrits dans `results/`. La sortie complète est dans `results/knn_study_sortie.txt` |
+| `build/svm_study [dossier] [--csv]` | Étape 2d (facultative) : SVM à noyau RBF avec libsvm. On cherche C et gamma sur une grille (6 classes, LOO), puis on compare le SVM au 1-NN et au vote sur 6, 12 et 18 classes en 4-fold, avec C et gamma choisis par validation imbriquée. Le programme met environ 30 s. Avec `--csv`, il écrit `results/svm_*.csv`. La sortie complète est dans `results/svm_study_sortie.txt` |
 
-Graphiques de la partie A (Python, avec `pandas` et `matplotlib`) :
+Les graphiques sont faits en Python, avec `pandas` et `matplotlib`. Pour la partie A :
 
 ```bash
 build/knn_study --csv            # produit les CSV dans results/
@@ -35,71 +37,92 @@ python scripts/plot_partie_a.py  # écrit results/partie_a_*.png
 | Image | Contenu |
 |---|---|
 | `partie_a_effet_k.png` | Taux de reconnaissance du k-NN selon k (2a) |
-| `partie_a_distances.png` | Comparaison des distances L1, L2, L3 (2a) |
+| `partie_a_distances.png` | Comparaison des distances L1, L2 et L3 (2a) |
 | `partie_a_k_selon_protocole.png` | Effet de k selon le protocole de test (4a) |
-| `partie_a_protocoles_18.png` | Effet du protocole sur 18 classes, avec la dispersion entre plis (4a) |
+| `partie_a_protocoles_18.png` | Effet du protocole sur 18 classes, avec l'écart entre les plis (4a) |
+
+Pour le SVM :
+
+```bash
+build/svm_study --csv            # produit results/svm_grille_6.csv et svm_vs_knn.csv
+python scripts/plot_svm.py       # écrit results/svm_etape_2d.png (grille de C et gamma)
+```
+
+Pour les deux autres figures du rapport (projection ACP des 5 descripteurs et
+matrice de confusion du vote sur 18 classes) :
+
+```bash
+python scripts/plot_acp_confusion.py   # écrit results/acp_descripteurs.png et cm_vote_18.png
+```
 
 ## Données
 
-La base n'est pas versionnée. Télécharger les signatures depuis
-http://helios2.mi.parisdescartes.fr/~lwendlin/RF2026/PROJET/ et les extraire
-pour obtenir `data/=SharvitB2/=Signatures/` (sous-dossiers `=ART`, `=GFD`,
+La base n'est pas dans le dépôt. Il faut télécharger les signatures sur
+http://helios2.mi.parisdescartes.fr/~lwendlin/RF2026/PROJET/ puis les extraire
+pour avoir `data/=SharvitB2/=Signatures/` (sous-dossiers `=ART`, `=GFD`,
 `=SA`, `=Yang`, `=Zernike7`).
 
 ## Organisation du dépôt
 
 ```
-include/rf/            En-têtes (.h) : ce que chaque module propose
-  core/                Sample, Dataset : structures de base, sans dépendance
+include/rf/            En-têtes (.h) : ce que propose chaque module
+  core/                Sample, Dataset : les structures de base
   io/                  DescriptorLoader : lecture des fichiers de signatures
   preprocessing/       Normalizer : aucune, min-max, z-score
   distance/            DistanceMetric : L1, L2, Lp (Minkowski)
   protocol/            Splitter : Leave-One-Out, k-fold stratifié
-  classification/      KnnClassifier (k-NN), MajorityVote (règle de vote)
+  classification/      KnnClassifier (k-NN), MajorityVote (règle de vote),
+                       SvmClassifier (SVM, qui utilise libsvm)
   clustering/          KMeans (k-means, k-means++)
   evaluation/          ConfusionMatrix, ClusteringEvaluation, PrecisionRecall
-  experiment/          Évaluations complètes : k-NN et vote selon un protocole,
-                       résultats pli par pli (ProtocolStudy)
+  experiment/          Évaluations : k-NN et vote selon un protocole,
+                       résultats pli par pli (ProtocolStudy), SVM avec
+                       validation imbriquée (SvmExperiment)
 src/                   Implémentations (.cpp), même arborescence que include/rf/
-apps/                  Programmes (un fichier = un exécutable)
-tests/                 Tests (un fichier = un exécutable, lancés par `make test`)
+apps/                  Programmes (un fichier par exécutable)
+tests/                 Tests (un fichier par exécutable, lancés par `make test`)
 scripts/               Scripts Python des graphiques
 rapport/               Rapport LaTeX (main.tex, sections/, figures/) et rapport.pdf
 results/               Résultats des expériences (CSV, graphiques)
-docs/                  Cours, énoncé, organisation (PDF non versionnés)
-data/                  Base SharvitB2 (non versionnée)
-build/                 Fichiers compilés (non versionnés)
+third_party/libsvm/    libsvm 3.37 de C.-C. Chang et C.-J. Lin (licence BSD dans
+                       COPYRIGHT). Code externe, non modifié
+docs/                  Cours, énoncé, organisation (PDF, pas dans le dépôt)
+data/                  Base SharvitB2 (pas dans le dépôt)
+build/                 Fichiers compilés (pas dans le dépôt)
 ```
 
-Ajouter un fichier `.cpp` dans un sous-dossier de `src/`, dans `apps/` ou dans
-`tests/` suffit : le Makefile le trouve tout seul.
+Pour ajouter un fichier `.cpp` dans `src/`, `apps/` ou `tests/`, il suffit de
+le créer : le Makefile le trouve tout seul.
 
-## Principes de conception
+## Choix de conception
 
-- **Un module = une responsabilité.** Les dépendances vont dans un seul sens :
-  `core` ← `io`, `preprocessing`, `distance` ← `protocol`, `classification`,
-  `clustering`, `evaluation` ← `experiment` ← `apps`.
-- **Strategy.** Ce qu'on compare dans les expériences est une interface avec
-  plusieurs implémentations interchangeables : `Normalizer` (aucune, min-max,
+- **Chaque module a un seul rôle.** Les modules de base (`core`, puis `io`,
+  `preprocessing` et `distance`) ne dépendent de rien d'autre. Les classifieurs
+  et l'évaluation s'appuient sur eux, `experiment` assemble le tout, et les
+  programmes de `apps/` utilisent `experiment`.
+- **Des objets interchangeables.** Ce qu'on compare dans les expériences a une
+  interface commune avec plusieurs versions : `Normalizer` (aucune, min-max,
   z-score), `DistanceMetric` (L1, L2, Lp) et `Splitter` (Leave-One-Out, k-fold).
-  Le k-NN reçoit une distance, les évaluations reçoivent un protocole : ajouter
-  une variante revient à écrire une classe, sans modifier le code qui l'utilise
-  (principe ouvert/fermé).
-- **Factory.** `makeNormalizer(type)` et `makeDistance(p)` créent la bonne
-  implémentation à partir d'un paramètre.
-- **Registre.** Les descripteurs sont déclarés en un seul endroit
-  (`knownDescriptors()`).
-- **Pas de fuite d'information.** Une normalisation s'apprend (`fit`) sur
-  l'ensemble d'apprentissage seulement, puis s'applique (`transform`) à
-  l'apprentissage et au test (`prepareFold`).
-- Noms de code en anglais, commentaires en français. Tout est dans l'espace de
-  noms `rf`.
+  Par exemple, le k-NN reçoit une distance sans savoir laquelle. Pour ajouter
+  une variante, on écrit une nouvelle classe sans toucher au code qui l'utilise
+  (c'est le patron Stratégie).
+- **Des fonctions de création.** `makeNormalizer(type)` et `makeDistance(p)`
+  créent le bon objet à partir d'un paramètre.
+- **Une seule liste de descripteurs**, dans `knownDescriptors()`.
+- **Pas de fuite d'information.** Une normalisation est apprise (`fit`) sur
+  l'apprentissage seulement, puis appliquée (`transform`) à l'apprentissage et
+  au test. C'est le rôle de `prepareFold`.
+- **libsvm est isolée.** Elle n'est incluse que dans `SvmClassifier.cpp`. Le
+  reste du projet voit seulement un classifieur avec `fit` et `predict`, comme
+  le k-NN.
+- Les noms dans le code sont en anglais et les commentaires en français. Tout
+  est dans l'espace de noms `rf`.
 
 ## Limite connue : reproductibilité du k-means
 
-Le k-means tire ses centres de départ au hasard, avec une graine fixe (42). Mais
-`std::uniform_int_distribution` et `std::uniform_real_distribution` ne sont pas
-calculées de la même façon par toutes les bibliothèques C++ (libstdc++ sous
-Linux/MinGW, libc++ sous macOS) : avec la même graine, les résultats du k-means
-peuvent différer d'une machine à l'autre. Les k-NN et le vote, eux, sont
-déterministes.
+Le k-means tire ses centres de départ au hasard, avec une graine fixe (42).
+Mais `std::uniform_int_distribution` et `std::uniform_real_distribution` ne
+donnent pas les mêmes tirages selon la bibliothèque C++ utilisée (libstdc++
+sous Linux et MinGW, libc++ sous macOS). Avec la même graine, les résultats du
+k-means peuvent donc changer un peu d'une machine à l'autre. Le k-NN, le vote
+et le SVM, eux, donnent toujours le même résultat.

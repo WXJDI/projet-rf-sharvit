@@ -58,6 +58,7 @@ static std::string samplePath(const std::string& folder, const std::string& stem
 DescriptorLoader::DescriptorLoader(std::string root, int samplesPerClass)
     : root_(std::move(root)), samplesPerClass_(samplesPerClass) {}
 
+// Lit les fichiers de chaque classe et verifie qu'ils ont tous la meme dimension
 Dataset DescriptorLoader::load(const DescriptorInfo& descriptor, int classCount) const {
     Dataset dataset;
     dataset.name = descriptor.name;
@@ -88,6 +89,29 @@ std::vector<Dataset> DescriptorLoader::loadAll(int classCount) const {
     std::vector<Dataset> all;
     for (const auto& d : knownDescriptors()) all.push_back(load(d, classCount));
     return all;
+}
+
+// On part du premier descripteur et on ajoute a la suite les composantes des autres
+Dataset concatenate(const std::vector<Dataset>& datasets, const std::string& name) {
+    if (datasets.empty()) throw std::invalid_argument("concatenate : aucun descripteur");
+    Dataset result;
+    result.name = name;
+    result.samples = datasets.front().samples;
+    result.dimension = datasets.front().dimension;
+    for (size_t d = 1; d < datasets.size(); ++d) {
+        const Dataset& other = datasets[d];
+        if (other.samples.size() != result.samples.size())
+            throw std::invalid_argument("concatenate : nombres d'echantillons differents");
+        for (size_t i = 0; i < result.samples.size(); ++i) {
+            Sample& s = result.samples[i];
+            const Sample& o = other.samples[i];
+            if (s.label != o.label || s.index != o.index)
+                throw std::invalid_argument("concatenate : echantillons desalignes");
+            s.features.insert(s.features.end(), o.features.begin(), o.features.end());
+        }
+        result.dimension += other.dimension;
+    }
+    return result;
 }
 
 }  // namespace rf

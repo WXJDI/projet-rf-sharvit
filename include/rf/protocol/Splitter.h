@@ -1,4 +1,4 @@
-// Splitter.h - Protocoles de test : decoupage apprentissage / test (pattern Strategy)
+// Splitter.h - Protocoles de test : decoupage apprentissage / test
 //
 // Un protocole decoupe les echantillons en plusieurs "plis" (folds). Chaque pli
 // dit quels echantillons servent a apprendre et lesquels servent a tester.
@@ -39,9 +39,10 @@ public:
 };
 
 // Validation croisee stratifiee en n plis : le pli f teste les echantillons de
-// numero YYY tels que (YYY - 1) % n == f, dans TOUTES les classes. Chaque classe
+// numero YYY tels que (YYY - 1) % n == f, dans toutes les classes. Chaque classe
 // est donc representee de la meme facon en apprentissage et en test.
-// Exemples avec 12 echantillons par classe : n=2 -> 6/6, n=4 -> 9/3, n=6 -> 10/2.
+// Avec 12 echantillons par classe, on a 6/6 (apprentissage/test) pour n = 2,
+// 9/3 pour n = 4 et 10/2 pour n = 6.
 class StratifiedKFold : public Splitter {
 public:
     explicit StratifiedKFold(int folds);  // leve une exception si folds < 2
@@ -60,7 +61,7 @@ struct FoldData {
 };
 
 // Extrait les echantillons d'un pli puis normalise : la normalisation est
-// apprise sur l'apprentissage SEUL et appliquee aux deux ensembles.
+// apprise sur l'apprentissage seul et appliquee aux deux ensembles.
 FoldData prepareFold(const std::vector<Sample>& samples, const Fold& fold,
                      NormalizationType normalization);
 

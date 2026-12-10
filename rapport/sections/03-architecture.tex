@@ -5,9 +5,9 @@ Notre première version tenait dans quelques gros fichiers, avec un \texttt{main
 
 \subsection{Découpage en modules}
 
-Le code (environ 2\,200 lignes pour la bibliothèque, 800 pour les programmes et 350 pour les tests) est rangé en modules, chacun avec une seule responsabilité. Les en-têtes sont dans \texttt{include/rf/<module>/} et les implémentations dans \texttt{src/<module>/}. La figure~\ref{fig:archi} montre les dépendances : elles vont toujours dans le même sens, du bas vers le haut, et il n'y a pas de cycle.
+Le code (environ 2\,500 lignes pour la bibliothèque, 1\,000 pour les programmes et 450 pour les tests, sans compter libsvm) est rangé en modules, chacun avec une seule responsabilité. Les en-têtes sont dans \texttt{include/rf/<module>/} et les implémentations dans \texttt{src/<module>/}. La figure~\ref{fig:archi} montre les dépendances : elles vont toujours dans le même sens, du bas vers le haut, et il n'y a pas de cycle.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \begin{tikzpicture}[
       box/.style={draw, rounded corners=2pt, fill=#1, minimum height=0.7cm, minimum width=2.3cm, font=\small},
@@ -22,7 +22,7 @@ Le code (environ 2\,200 lignes pour la bibliothèque, 800 pour les programmes et
     \node[box=green!10] (proto)   at (-2.6,2.8) {protocol};
     \node[box=green!10] (classif) at (0,2.8)    {classification};
     \node[box=orange!12, minimum width=3cm] (exp) at (-1.3,4.2) {experiment};
-    \node[box=red!8, minimum width=7cm] (apps) at (0,5.6) {apps : check\_data, experiments, knn\_study};
+    \node[box=red!8, minimum width=7cm] (apps) at (0,5.6) {apps : check\_data, experiments, knn\_study, svm\_study};
     \foreach \m in {io,prep,dist,eval,clust} \draw[arr] (\m.south) -- (core);
     \draw[arr] (proto) -- (prep);
     \draw[arr] (classif) -- (dist);
@@ -42,8 +42,7 @@ Les noms parlent d'eux-mêmes : \texttt{core} contient les structures de base (\
 \subsection{Quelques choix de conception}
 
 \paragraph{Des interfaces pour ce qui varie.}
-Les trois choses que nous voulions faire varier dans les expériences sont la distance, la normalisation et le protocole. Chacune est une petite interface avec plusieurs implémentations (c'est le patron \emph{Stratégie}). Le k-NN, par exemple, ne sait pas quelle distance il utilise : il reçoit un objet \texttt{DistanceMetric} (dont dérivent \texttt{ManhattanDistance}, \texttt{EuclideanDistance} et \texttt{MinkowskiDistance}) et appelle sa méthode \texttt{compute(x, y)}.
-Grâce à cela, comparer L1, L2 et L3 revient à changer un paramètre, sans toucher au classifieur. De la même façon, \texttt{evaluateKnn} reçoit un \texttt{Splitter} : passer du Leave-One-Out au 4-fold, c'est changer d'objet. Pour l'étude du protocole (4a), nous avions besoin des résultats pli par pli ; nous avons simplement écrit un \texttt{Splitter} qui renvoie un seul pli, et réutilisé les fonctions existantes sans les modifier.
+La distance, la normalisation et le protocole sont chacun une petite interface avec plusieurs implémentations (patron \emph{Stratégie}). Le k-NN reçoit un objet \texttt{DistanceMetric} (\texttt{ManhattanDistance}, \texttt{EuclideanDistance}, \texttt{MinkowskiDistance}) sans savoir lequel : comparer L1, L2 et L3 revient à changer un paramètre. De même, passer du LOO au 4-fold, c'est donner un autre \texttt{Splitter}. Pour l'étude du protocole (4a), nous avions besoin des résultats pli par pli ; nous avons simplement écrit un \texttt{Splitter} qui renvoie un seul pli, et réutilisé les fonctions existantes sans les modifier.
 
 \paragraph{Des fabriques et un registre.}
 \texttt{makeDistance(p)} et \texttt{makeNormalizer(type)} construisent le bon objet à partir d'un paramètre. La liste des descripteurs (nom, dossier, extension) est écrite à un seul endroit, dans \texttt{knownDescriptors()}. Ajouter un sixième descripteur ou une nouvelle distance ne demande donc d'ajouter du code qu'à un endroit.
@@ -53,6 +52,6 @@ Grâce à cela, comparer L1, L2 et L3 revient à changer un paramètre, sans tou
 
 \subsection{Compilation et tests}
 
-Un \texttt{Makefile} compile tout le projet avec \texttt{make} ; il trouve tout seul les fichiers, donc ajouter un \texttt{.cpp} dans \texttt{src/}, \texttt{apps/} ou \texttt{tests/} suffit. Trois programmes sont produits : \texttt{check\_data} (lecture et normalisation), \texttt{experiments} (k-means, protocoles, courbes précision/rappel, 6/12/18 classes) et \texttt{knn\_study} (étude du k-NN, du vote et de l'effet du protocole). Avec l'option \texttt{--csv}, ils écrivent leurs résultats dans \texttt{results/}, et un petit script Python en tire les graphiques.
+Un \texttt{Makefile} compile tout le projet avec \texttt{make} ; il trouve tout seul les fichiers, donc ajouter un \texttt{.cpp} dans \texttt{src/}, \texttt{apps/} ou \texttt{tests/} suffit. Quatre programmes sont produits : \texttt{check\_data} (lecture et normalisation), \texttt{experiments} (k-means, protocoles, courbes précision/rappel, 6/12/18 classes), \texttt{knn\_study} (étude du k-NN, du vote et de l'effet du protocole) et \texttt{svm\_study} (SVM). Avec l'option \texttt{--csv}, ils écrivent leurs résultats dans \texttt{results/}, et un petit script Python en tire les graphiques.
 
-\texttt{make test} lance six programmes de tests (environ 80 vérifications). Nous avons tenu à tester nos métriques sur les exercices corrigés du cours : la matrice de confusion de la slide~11 et la courbe précision/rappel de la slide~14 du chapitre «~Évaluation~» redonnent bien les valeurs attendues. Cela nous a rassurés sur les formules avant de les appliquer à nos propres résultats.
+\texttt{make test} lance sept programmes de tests (environ 80 vérifications). Nous avons tenu à tester nos métriques sur les exercices corrigés du cours : la matrice de confusion de la slide~11 et la courbe précision/rappel de la slide~14 du chapitre «~Évaluation~» redonnent bien les valeurs attendues. Cela nous a rassurés sur les formules avant de les appliquer à nos propres résultats.

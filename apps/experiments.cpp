@@ -1,7 +1,7 @@
 // experiments.cpp - Programme d'experiences du projet
 //
 // Couvre :
-//   - Etapes 2b & 3b : k-means (6 classes) + matrice de confusion (hongrois, ARI, NMI, purete)
+//   - Etapes 2b et 3b : k-means (6 classes) et matrice de confusion (hongrois, ARI, NMI, purete)
 //   - Etape 3a       : comparaison des protocoles (2-fold, 4-fold, 6-fold, LOO)
 //   - Etape 3c       : courbes Precision/Rappel et AUC (K=12), 5 methodes et vote majoritaire
 //   - Etape 4b       : taux de reconnaissance k-NN (2a) et vote (2c) pour 6, 12 et 18 classes
@@ -28,6 +28,7 @@ using namespace rf;
 
 static constexpr double L2 = 2;  // distance euclidienne
 
+// Vraies classes des echantillons, dans le meme ordre
 static std::vector<int> labelsOf(const std::vector<Sample>& samples) {
     std::vector<int> y;
     y.reserve(samples.size());
@@ -44,6 +45,7 @@ static std::vector<Sample> normalizedCopy(const std::vector<Sample>& samples, No
     return data;
 }
 
+// Lance k-means sur tout un descripteur et affiche SSE, purete, taux, F1, ARI et NMI
 static void evaluateKMeansFull(const Dataset& ds, int classCount, NormalizationType norm,
                                KMeansInit init, KMeansDistance dist, int k,
                                std::ofstream* csvOut = nullptr) {
@@ -101,6 +103,7 @@ static double kmeansKFoldRecognition(const Dataset& ds, int classCount, Normaliz
     return confusion.recognitionRate();
 }
 
+// Affiche le resume d'une courbe precision/rappel sur une ligne
 static void printPrecisionRecallLine(const std::string& name, const PrecisionRecallResult& pr) {
     std::cout << std::left << std::setw(16) << name << std::right << std::fixed << std::setprecision(4)
               << " | P@1=" << pr.curve[0].precision << " | P@6=" << pr.curve[5].precision
@@ -129,9 +132,7 @@ int main(int argc, char** argv) {
         const DescriptorLoader loader(root);
         const LeaveOneOut loo;
 
-        // ==================================================================
-        // PARTIE 1 : k-means et evaluation (6 premieres classes) - Etapes 2b & 3b
-        // ==================================================================
+        // Partie 1 : k-means et evaluation (6 premieres classes) - Etapes 2b et 3b
         const int C6 = 6;
         const std::vector<Dataset> ds6 = loader.loadAll(C6);
 
@@ -178,9 +179,7 @@ int main(int argc, char** argv) {
             std::cout << "------------------------------------------------------------------------\n";
         }
 
-        // ==================================================================
-        // PARTIE 2 : Protocole de test (Etape 3a) - Comparaison sur 6 classes
-        // ==================================================================
+        // Partie 2 : Protocole de test (Etape 3a) - Comparaison sur 6 classes
         std::cout << "\n========================================================================\n";
         std::cout << "2. ETAPE 3a : Comparaison des protocoles (6 classes, L2, k=1)\n";
         std::cout << "========================================================================\n";
@@ -225,9 +224,7 @@ int main(int argc, char** argv) {
                       << "|    " << std::setw(6) << k6 * 100.0 << "%\n";
         }
 
-        // ==================================================================
-        // PARTIE 3 : Etape 3c - Courbes Precision/Rappel et AUC (K=12, C=6)
-        // ==================================================================
+        // Partie 3 : Etape 3c - Courbes Precision/Rappel et AUC (K=12, C=6)
         std::cout << "\n========================================================================\n";
         std::cout << "3. ETAPE 3c : Courbes Precision/Rappel et AUC (K=12, C=6, LOO)\n";
         std::cout << "========================================================================\n";
@@ -261,9 +258,7 @@ int main(int argc, char** argv) {
                           << std::setprecision(4) << pt.recall << ", Precision=" << pt.precision << "\n";
         }
 
-        // ==================================================================
-        // PARTIE 4 : Etape 4b - Comparaison 6, 12 et 18 classes (2a k-NN & 2c Vote)
-        // ==================================================================
+        // Partie 4 : Etape 4b - Comparaison 6, 12 et 18 classes (2a k-NN et 2c Vote)
         std::cout << "\n========================================================================\n";
         std::cout << "4. ETAPE 4b : Evolution 6, 12 et 18 classes (2a k-NN & 2c Vote majoritaire)\n";
         std::cout << "========================================================================\n";

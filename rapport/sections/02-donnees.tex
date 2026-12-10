@@ -3,11 +3,11 @@
 
 \subsection{La base SharvitB2}
 
-La figure~\ref{fig:classes} montre le premier échantillon de chaque classe. On voit tout de suite que certaines classes se ressemblent : le chameau (C4) et l'éléphant (C8) sont deux quadrupèdes, la voiture (C5) et le camion (C7) ont des silhouettes proches. Les 6 premières classes, sur lesquelles nous travaillons d'abord, sont plutôt faciles à séparer, à part la forme allongée C3 qui ressemble à une voiture vue de loin.
+La figure~\ref{fig:classes} montre le premier échantillon de chaque classe. On voit tout de suite que certaines classes se ressemblent : le chameau (C4) et l'éléphant (C8) sont deux quadrupèdes, la voiture (C5) et le camion (C7) ont des silhouettes proches. Les 6 premières classes, sur lesquelles nous travaillons d'abord, sont plutôt faciles à séparer.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{classes_sharvit}
+  \includegraphics[width=0.88\textwidth]{classes_sharvit}
   \caption{Premier échantillon (\texttt{sXXn001.pgm}) de chacune des 18 classes de SharvitB2.}
   \label{fig:classes}
 \end{figure}
@@ -36,23 +36,20 @@ Chaque forme \texttt{SxxNyyy} est décrite par un fichier texte par descripteur,
 
 Deux choses nous ont frappés. D'abord, ZRK n'est pas du tout à la même échelle que les autres : une de ses composantes monte jusqu'à $10^4$, alors que tout le reste est entre 0 et 1. Avec une distance euclidienne, cette composante écrase toutes les autres. Ensuite, certaines composantes sont presque constantes sur toute la base (la première de SA et la dernière d'ART), ce qui pose un problème au moment de normaliser (voir plus bas).
 
+Avant tout classifieur, nous avons projeté les formes sur les deux premiers axes d'une ACP (figure~\ref{fig:acp}). Cette vue en 2D annonce déjà une bonne partie du rapport : avec ART, GFD et YNG, chaque classe forme un petit groupe isolé, alors qu'avec SA les classes C1 à C5 se mélangent. SA sera donc le descripteur faible, quelle que soit la méthode. Avec ART, C3 et C5 se chevauchent sur ces deux axes, mais le k-NN les sépare sans erreur : les autres composantes portent encore de l'information.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{acp_descripteurs}
+  \caption{Projection ACP des 6 premières classes (entre parenthèses : variance gardée par les deux axes).}
+  \label{fig:acp}
+\end{figure}
+
 \subsection{Lecture des fichiers}
 
 La lecture est faite par la classe \texttt{DescriptorLoader}. Pour chaque descripteur, elle connaît le nom du sous-dossier et l'extension des fichiers (\texttt{=Zernike7} et \texttt{.zrk.txt} pour ZRK, par exemple). Elle construit le nom \texttt{s01n001}, \texttt{s01n002}\ldots, lit les valeurs et vérifie que toutes les formes ont la même dimension.
 
-Nous avons eu une mauvaise surprise : quelques fichiers de l'archive ont un nom mal formé, par exemple \texttt{s05n011.zrkt.txt} au lieu de \texttt{s05n011.zrk.txt}. Plutôt que de renommer les fichiers à la main (ce qui aurait rendu le programme dépendant de notre copie de la base), le chargeur cherche, si le nom attendu n'existe pas, un fichier qui commence par \texttt{s05n011.} :
-
-\begin{lstlisting}
-// Si le nom attendu n'existe pas, on cherche un fichier commencant par "sXXnYYY."
-std::string path = folder + "/" + stem + extension;
-if (fs::exists(path)) return path;
-const std::string prefix = stem + ".";
-for (const auto& entry : fs::directory_iterator(folder))
-    if (entry.path().filename().string().rfind(prefix, 0) == 0)
-        return entry.path().string();
-\end{lstlisting}
-
-Le chargeur lève une exception claire si un fichier manque, est vide ou contient une valeur non numérique. Un test (\texttt{tests/test\_data.cpp}) vérifie que les 1080 fichiers sont bien lus.
+Nous avons eu une mauvaise surprise : quelques fichiers de l'archive ont un nom mal formé, par exemple \texttt{s05n011.zrkt.txt} au lieu de \texttt{s05n011.zrk.txt}. Plutôt que de renommer les fichiers à la main (ce qui aurait rendu le programme dépendant de notre copie de la base), le chargeur cherche, si le nom attendu n'existe pas, un fichier qui commence par \texttt{s05n011.} (parcours du dossier avec \texttt{std::filesystem}). Il lève une exception claire si un fichier manque, est vide ou contient une valeur non numérique. Un test (\texttt{tests/test\_data.cpp}) vérifie que les 1080 fichiers sont bien lus.
 
 \subsection{Normalisation}
 

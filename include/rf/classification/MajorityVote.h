@@ -2,8 +2,8 @@
 //
 // Chaque descripteur (ART, GFD, SA, YNG, ZRK) donne sa propre prediction k-NN ;
 // la classe qui recoit le plus de voix l'emporte. Ce fichier ne contient que la
-// regle de combinaison : la facon d'obtenir les predictions est ailleurs
-// (cf. experiment/VoteExperiment.h).
+// regle de combinaison : les predictions sont calculees dans
+// experiment/VoteExperiment.h.
 #ifndef RF_CLASSIFICATION_MAJORITY_VOTE_H
 #define RF_CLASSIFICATION_MAJORITY_VOTE_H
 

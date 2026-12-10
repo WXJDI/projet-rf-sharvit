@@ -23,7 +23,7 @@ struct ClusteringEvaluation {
     double adjustedRandIndex = 0.0;  // indice de Rand ajuste (ARI)
     double nmi = 0.0;                // information mutuelle normalisee
 
-    // Correspondance optimale cluster -> classe (1..classCount) par algorithme hongrois.
+    // Classe (1..classCount) associee a chaque cluster, trouvee par l'algorithme hongrois.
     // Si clusterCount > classCount, les clusters en trop prennent leur classe majoritaire.
     std::vector<int> clusterToClass;
 

@@ -16,12 +16,12 @@ namespace rf {
 
 enum class KMeansInit {
     Random,         // k echantillons distincts tires uniformement (Forgy)
-    KMeansPlusPlus  // tirage proportionnel a D^2 : centres eloignes (Arthur & Vassilvitskii)
+    KMeansPlusPlus  // tirage proportionnel a D^2 : centres eloignes (methode d'Arthur et Vassilvitskii)
 };
 
 enum class KMeansDistance {
     Euclidean,  // L2 (la moyenne minimise exactement la SSE)
-    Manhattan   // L1 (cf. annexe du sujet)
+    Manhattan   // L1, proposee dans l'annexe du sujet
 };
 
 const char* kmeansInitName(KMeansInit init);          // "aleatoire", "k-means++"

@@ -1,8 +1,8 @@
 // DescriptorLoader.h - Lecture des fichiers de signatures SharvitB2
 //
 // Les descripteurs disponibles sont declares a un seul endroit (le
-// "registre" knownDescriptors). Ajouter un descripteur = ajouter une ligne,
-// sans toucher au reste du code.
+// "registre" knownDescriptors). Pour ajouter un descripteur, il suffit
+// d'ajouter une ligne, sans toucher au reste du code.
 #ifndef RF_IO_DESCRIPTOR_LOADER_H
 #define RF_IO_DESCRIPTOR_LOADER_H
 
@@ -42,6 +42,11 @@ private:
     std::string root_;
     int samplesPerClass_;
 };
+
+// Met bout a bout les vecteurs de plusieurs descripteurs d'une meme forme
+// (fusion "precoce" : un seul vecteur de 36+100+20+29+18 = 203 composantes).
+// Les datasets doivent decrire les memes formes dans le meme ordre.
+Dataset concatenate(const std::vector<Dataset>& datasets, const std::string& name = "CONCAT");
 
 }  // namespace rf
 

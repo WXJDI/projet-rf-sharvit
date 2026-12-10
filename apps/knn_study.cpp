@@ -4,7 +4,7 @@
 //   - Etape 2a : choix de k et de la distance (L1, L2, L3) pour chaque descripteur,
 //                selon la normalisation (6 classes, Leave-One-Out)
 //   - Etape 2c : vote majoritaire avec les meilleurs reglages par descripteur
-//   - Etape 3b : taux de reconnaissance ET F-mesure du k-NN et du vote
+//   - Etape 3b : taux de reconnaissance et F-mesure du k-NN et du vote
 //   - Etape 4a : effet du protocole de test (2/4/6-fold, LOO) sur le k-NN et le vote
 //
 // Compilation : make          Execution : build/knn_study [dossier_Signatures] [--csv]
@@ -52,6 +52,7 @@ static bool isBetter(const KnnScore& a, const KnnScore& b) {
     return a.config.p == 2 && b.config.p != 2;
 }
 
+// Petites fonctions d'affichage
 static std::string distanceName(double p) { return makeDistance(p)->name(); }
 
 static std::string configName(const KnnConfig& c) {
@@ -118,9 +119,7 @@ int main(int argc, char** argv) {
         const int C = 6;
         const std::vector<Dataset> ds = loader.loadAll(C);
 
-        // ==================================================================
-        // 1. ETAPE 2a : choix de k et de la distance
-        // ==================================================================
+        // 1. Etape 2a : choix de k et de la distance
         printTitle("1. ETAPE 2a : k-NN - choix de k et de la distance (6 classes, LOO)\n"
                    "   Case = taux de reconnaissance / F-mesure");
 
@@ -187,9 +186,7 @@ int main(int argc, char** argv) {
         std::cout << "\nRemarque : les reglages sont choisis et evalues sur les memes donnees (LOO) ;\n"
                      "le meilleur taux est donc legerement optimiste.\n";
 
-        // ==================================================================
-        // 2. ETAPES 2c et 3b : taux de reconnaissance et F-mesure (k-NN et vote)
-        // ==================================================================
+        // 2. Etapes 2c et 3b : taux de reconnaissance et F-mesure (k-NN et vote)
         printTitle("2. ETAPES 2c & 3b : taux de reconnaissance et F-mesure (6 classes, LOO)\n"
                    "   P, R : precision et rappel moyens ; F1 = 2PR/(P+R) (cours) ; F1-macro = moyenne des F1");
 
@@ -274,9 +271,7 @@ int main(int argc, char** argv) {
         printClassMetrics(bestVote.confusion);
         if (exportCsv) bestVote.confusion.exportCsv("results/cm_vote_6_meilleur.csv");
 
-        // ==================================================================
-        // 3. ETAPE 4a : effet du protocole de test
-        // ==================================================================
+        // 3. Etape 4a : effet du protocole de test
         printTitle("3. ETAPE 4a : effet du protocole de test (6 puis 18 classes)\n"
                    "   T_reco et F1 : tous les plis cumules ; moy +/- ecart-type, min-max : taux pli par pli");
 
@@ -341,7 +336,7 @@ int main(int argc, char** argv) {
                      "son ecart-type pli par pli ne mesure donc pas la stabilite comme en k-fold.\n";
 
         // Effet de k selon le protocole : moins d'exemples d'apprentissage par classe
-        // (6 en 2-fold, 11 en LOO) => les grandes valeurs de k sont penalisees
+        // (6 en 2-fold, 11 en LOO), donc les grandes valeurs de k sont penalisees
         std::cout << "\n--- Effet de k selon le protocole (6 classes, taux moyen des 5 descripteurs,\n"
                      "    distance et normalisation du meilleur reglage) ---\n";
         std::ofstream csvKProto;

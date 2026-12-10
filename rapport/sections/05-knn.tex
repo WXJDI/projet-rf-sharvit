@@ -31,23 +31,23 @@ Le classifieur renvoie aussi une \emph{confiance} (part des $k$ voisins qui ont 
 
 Pour choisir les réglages, nous avons testé toutes les combinaisons : $k \in \{1,3,5,7,9,11\}$, distance $L_1$, $L_2$ ou $L_3$, et les trois normalisations, pour chaque descripteur, en LOO sur 6 classes. Cela fait 270 évaluations, qui prennent quelques secondes avec \texttt{build/knn\_study}.
 
+\paragraph{L'effet de k.} La figure~\ref{fig:effetk} est assez nette : \textbf{le taux baisse quand $k$ augmente}, pour tous les descripteurs. En moyenne sur toutes les configurations, on passe de 94,2\,\% pour $k=1$ à 92,7\,\% pour $k=3$ et 88,4\,\% pour $k=11$. Nous nous attendions plutôt à ce qu'un $k$ un peu plus grand lisse les erreurs. Mais en LOO, il ne reste que 11 formes de la bonne classe : avec $k=9$ ou $k=11$, le vote va forcément chercher des voisins dans d'autres classes. Sur une base aussi petite, $k=1$ est le bon choix. SA est le plus sensible : il perd 15 points entre $k=1$ et $k=9$.
+
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.66\textwidth]{partie_a_effet_k}
-  \caption{Taux de reconnaissance du k-NN en fonction de $k$ (6 classes, LOO). Chaque descripteur garde sa meilleure distance et sa meilleure normalisation.}
+  \includegraphics[width=0.52\textwidth]{partie_a_effet_k}
+  \caption{Taux du k-NN selon $k$ (6 classes, LOO).}
   \label{fig:effetk}
 \end{figure}
 
-\paragraph{L'effet de k.} La figure~\ref{fig:effetk} est assez nette : \textbf{le taux baisse quand $k$ augmente}, pour tous les descripteurs. En moyenne sur toutes les configurations, on passe de 94,2\,\% pour $k=1$ à 92,7\,\% pour $k=3$ et 88,4\,\% pour $k=11$. Nous nous attendions plutôt à ce qu'un $k$ un peu plus grand lisse les erreurs. L'explication tient à la taille des classes : en LOO, il ne reste que 11 formes de la bonne classe. Avec $k=9$ ou $k=11$, le vote va forcément chercher des voisins dans d'autres classes, surtout pour les formes un peu atypiques. Sur une base aussi petite, $k=1$ est le bon choix. SA est le plus sensible : il perd 15 points entre $k=1$ et $k=9$.
-
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.82\textwidth]{partie_a_distances}
-  \caption{Comparaison des distances $L_1$, $L_2$ et $L_3$ : meilleur taux obtenu (à gauche) et taux moyen sur toutes les valeurs de $k$ et les normalisations (à droite).}
+  \includegraphics[width=0.68\textwidth]{partie_a_distances}
+  \caption{Distances $L_1$, $L_2$, $L_3$ : meilleur taux (à gauche) et taux moyen (à droite).}
   \label{fig:distances}
 \end{figure}
 
-\paragraph{L'effet de la distance.} Les écarts sont plus faibles (figure~\ref{fig:distances}). En moyenne, $L_1$ fait un peu mieux (91,7\,\%) que $L_2$ (91,1\,\%) et $L_3$ (90,0\,\%). Le classement est presque toujours le même sur le graphique de droite : plus $p$ est grand, moins c'est bon. Notre interprétation est qu'une grande valeur de $p$ donne plus de poids à la composante qui diffère le plus. Une seule composante bruitée peut alors suffire à éloigner deux formes de la même classe. $L_1$ répartit mieux l'importance entre les composantes. SA fait exception avec son meilleur score en $L_3$, mais l'écart ne porte que sur une seule forme.
+\paragraph{L'effet de la distance.} Les écarts sont plus faibles (figure~\ref{fig:distances}). En moyenne, $L_1$ fait un peu mieux (91,7\,\%) que $L_2$ (91,1\,\%) et $L_3$ (90,0\,\%). Le classement est presque toujours le même sur le graphique de droite : plus $p$ est grand, moins c'est bon. Notre interprétation : une grande valeur de $p$ donne plus de poids à la composante qui diffère le plus, et une seule composante bruitée peut alors éloigner deux formes de la même classe. SA fait exception avec son meilleur score en $L_3$, mais l'écart ne porte que sur une seule forme.
 
 \paragraph{L'effet de la normalisation.} C'est le réglage qui compte le plus après le descripteur lui-même. Pour GFD, passer en min-max fait perdre de 5 à 17 points selon $k$ et la distance. Nous pensons que cela vient de la structure du descripteur : ses premières composantes (les basses fréquences) ont naturellement de plus grandes valeurs et portent l'essentiel de l'information sur la silhouette. La normalisation les remet au même niveau que les hautes fréquences, plus bruitées. À l'inverse, YNG gagne jusqu'à 3 points avec le min-max. Il n'y a donc pas de normalisation universelle, et c'est pour cela que nous parlons de normalisation «~adaptée~» par descripteur dans la suite.
 
@@ -55,7 +55,7 @@ Pour choisir les réglages, nous avons testé toutes les combinaisons : $k \in \
 
 Le tableau~\ref{tab:knnbest} donne, pour chaque descripteur, le réglage de référence ($k=1$, $L_2$, normalisation adaptée) et le meilleur réglage trouvé, avec la précision, le rappel et la F-mesure.
 
-\begin{table}[H]
+\begin{table}[tbp]
   \centering
   \small
   \begin{tabular}{l l c c c c}
@@ -75,7 +75,7 @@ Le tableau~\ref{tab:knnbest} donne, pour chaque descripteur, le réglage de réf
                          & $k=1$, $L_2$, brut    & \textbf{100,00} & 1,000 & 1,000 & \textbf{1,000} \\
     \bottomrule
   \end{tabular}
-  \caption{k-NN sur 6 classes (LOO) : réglage de référence (1\textsuperscript{re} ligne) et meilleur réglage (2\textsuperscript{e} ligne).}
+  \caption{k-NN sur 6 classes (LOO) : réglage de référence, puis meilleur réglage.}
   \label{tab:knnbest}
 \end{table}
 
