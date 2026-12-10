@@ -61,9 +61,9 @@ Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (section~\
 Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu, mais de façon très inégale :
 \begin{itemize}
   \item \textbf{GFD} est le plus stable (97,2\,\% sur 12 comme sur 18 classes). C'est le descripteur le plus riche (100 composantes) ;
-  \item \textbf{SA} s'effondre : il perd 21 points : 20 valeurs ne suffisent pas à séparer 18 classes ;
+  \item \textbf{SA} s'effondre : il perd 21 points, car 20 valeurs ne suffisent pas à séparer 18 classes ;
   \item \textbf{YNG} perd 11 points : le squelette est sensible aux petites déformations du contour ;
-  \item \textbf{le vote} résiste le mieux, (2,3 points de perte) et dépasse sur 18 classes chacun des descripteurs.
+  \item \textbf{le vote} résiste le mieux (2,3 points de perte) et dépasse sur 18 classes chacun des descripteurs.
 \end{itemize}
 
 \begin{figure}[tbp]
@@ -73,11 +73,11 @@ Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu, 
   \label{fig:cmvote}
 \end{figure}
 
-Sur 18 classes, le vote ne fait que 5 erreurs sur 216 (figure~\ref{fig:cmvote}), entre silhouettes proches : chameau et éléphant, oiseau et camion, fourche et camion\ldots Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
+Sur 18 classes, le vote ne fait que 5 erreurs sur 216 (figure~\ref{fig:cmvote}), entre silhouettes proches : chameau et éléphant, oiseau et camion, fourche et camion\ldots{} Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
 
 \subsection{Discussion (4c)}
 
-\paragraph{Impact des approches.} Sur cette base, le k-NN avec $k=1$ est difficile à battre : il est simple, sans apprentissage, et donne déjà 97\,\% avec GFD sur 18 classes. Le k-means retrouve les classes presque sans erreur sans aucune étiquette, ce qui confirme qu'elles forment de vrais groupes (figure~\ref{fig:acp}), mais il dépend de l'initialisation et de la normalisation et échoue avec SA. Le vote est l'approche la plus fiable dès que le problème devient difficile. Le SVM fait un peu mieux que le 1-NN sur 18 classes, mais pas mieux que le vote, pour beaucoup plus de calcul.
+\paragraph{Impact des approches.} Sur cette base, le k-NN avec $k=1$ est difficile à battre : il est simple, sans apprentissage, et donne déjà 97\,\% avec GFD sur 18 classes. Le k-means retrouve les classes presque sans erreur sans aucune étiquette, ce qui confirme qu'elles forment de vrais groupes (figure~\ref{fig:acp}), mais il dépend de l'initialisation et de la normalisation et échoue avec SA. Le vote est l'approche la plus fiable dès que le problème devient difficile. Le SVM fait un peu mieux que le 1-NN sur 18 classes et, sur CONCAT, égale à peu près le vote, mais pour beaucoup plus de calcul.
 
 \paragraph{Améliorations possibles.}
 \begin{itemize}

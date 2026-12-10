@@ -52,7 +52,7 @@ Le k-means renvoie des numéros de clusters, pas des classes. Pour construire un
   \label{fig:kmeans}
 \end{figure}
 
-Le k-means s'en sort très bien avec ART, GFD, ZRK et YNG, à condition de bien choisir la normalisation : avec le bon réglage, ces quatre descripteurs retrouvent les 6 classes à une ou trois formes près, \textbf{sans jamais avoir vu les étiquettes}. On retrouve les mêmes tendances qu'avec le k-NN : GFD doit rester brut (il perd 35 points en min-max), YNG doit être normalisé (+22 points). Le z-score est presque toujours le moins bon choix : il donne autant de poids aux composantes peu variables qu'aux autres.
+Le k-means s'en sort très bien avec ART, GFD, ZRK et YNG, à condition de bien choisir la normalisation : avec le bon réglage, ces quatre descripteurs retrouvent les 6 classes à une ou trois formes près, \textbf{sans jamais avoir vu les étiquettes} (F-mesure après appariement : 0,987 pour ART et ZRK, 0,974 pour GFD, 0,961 pour YNG, mais 0,494 pour SA). On retrouve les mêmes tendances qu'avec le k-NN : GFD doit rester brut (il perd 35 points en min-max), YNG doit être normalisé (+22 points). Le z-score est presque toujours le moins bon choix : il donne autant de poids aux composantes peu variables qu'aux autres.
 
 \textbf{SA est clairement le point faible.} Sa matrice de confusion (fichier \nolinkurl{results/cm_kmeans_6_SA.csv}) montre que l'oiseau (C1) tombe presque entièrement dans le cluster de l'os (C2), le chameau (C4) en grande partie aussi, et que 10 voitures (C5) sur 12 sont mêlées à la forme allongée C3. La signature angulaire décrit la distance du centre au contour : deux silhouettes allongées ou deux silhouettes «~rondes avec des pattes~» ont des signatures proches, même si elles n'ont rien à voir pour un humain.
 
