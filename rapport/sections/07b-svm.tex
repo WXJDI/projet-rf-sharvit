@@ -14,7 +14,7 @@ Nous n'avons pas recodé l'optimisation : l'énoncé autorise un code existant, 
 Comme le conseille le guide de libsvm, nous avons cherché $C$ et $\gamma$ sur une grille de $7\times7$ puissances de 2. Nous avons aussi essayé un sixième «~descripteur~», \textbf{CONCAT}, qui met bout à bout les cinq vecteurs (203 composantes).
 
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \begin{minipage}[c]{0.40\textwidth}
     \centering
@@ -47,7 +47,36 @@ Comme le conseille le guide de libsvm, nous avons cherché $C$ et $\gamma$ sur u
 
 La grille (figure~\ref{fig:svm}, à gauche) a une large zone à 99--100\,\% : le réglage n'a pas besoin d'être très fin. Avec $\gamma$ trop grand, chaque forme devient une île isolée et le taux tombe à 3\,\%. Les 0\,\% en haut à gauche nous ont d'abord fait croire à un bug. En fait, avec $C$ et $\gamma$ trop petits, le SVM répond toujours la classe qui a le plus d'exemples d'apprentissage ; or, en LOO, la classe de la forme testée a justement un exemple de moins que les autres, donc elle n'est jamais choisie. C'est un biais connu du LOO, que ce cas extrême rend visible.
 
-Annoncer le meilleur taux de cette grille serait le piège décrit en section~\ref{sec:etude}. Pour comparer, nous avons donc fait une \textbf{validation imbriquée} : dans chaque pli d'un 4-fold, $C$ et $\gamma$ sont choisis par un 3-fold sur les seules formes d'apprentissage, puis le SVM est testé sur le pli. Le réglage retenu change souvent d'un pli à l'autre : il existe beaucoup de bons réglages équivalents. Nous avons pris le 4-fold plutôt que le LOO parce que chaque pli demande 147 apprentissages.
+Annoncer le meilleur taux de cette grille serait le piège décrit en section~\ref{sec:etude}. Pour comparer, nous avons donc fait une \textbf{validation imbriquée} (figure~\ref{fig:imbriquee}) : dans chaque pli d'un 4-fold, $C$ et $\gamma$ sont choisis par un 3-fold sur les seules formes d'apprentissage, puis le SVM est testé sur le pli. Les formes de test ne servent donc jamais au réglage.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize,
+      blk/.style={minimum height=0.55cm, minimum width=2.0cm, inner sep=0, anchor=west, draw=white, line width=1pt},
+      box/.style={draw=black!40, rounded corners=2pt, fill=black!4, align=center, inner sep=4pt},
+      arr/.style={-{Stealth[length=2mm]}, black!60}]
+    % 4-fold externe : 3 blocs d'apprentissage, 1 bloc de test
+    \node[anchor=east, align=right] at (-0.15,0) {4-fold externe\\(toute la base)};
+    \foreach \i in {0,1,2} \node[blk, fill=blue!22] at (2.0*\i,0) {apprentissage};
+    \node[blk, fill=orange!45] (test) at (6.0,0) {test : pli $f$};
+    % 3-fold interne, sur l'apprentissage seulement
+    \node[anchor=east, align=right] at (-0.15,-1.25) {3-fold interne\\(apprentissage seul)};
+    \foreach \i in {0,1} \node[blk, fill=blue!10] at (2.0*\i,-1.25) {appr. interne};
+    \node[blk, fill=green!28] (val) at (4.0,-1.25) {validation};
+    \draw[arr] (3.0,-0.3) -- (3.0,-0.95);
+    % choix du reglage puis test
+    \node[box] (choix) at (11.6,-1.25) {49 réglages $(C,\gamma)$ $\times$ 3 plis\\$\Rightarrow$ meilleur $(C,\gamma)$};
+    \node[box] (final) at (11.6,0) {SVM appris sur tout l'apprentissage\\avec ce réglage, testé sur le pli $f$};
+    \draw[arr] (val.east) -- (choix.west);
+    \draw[arr] (choix.north) -- (final.south);
+    \draw[arr] (test.east) -- (final.west);
+    \node[text=black!60] at (5.6,-1.95) {répété pour $f = 1, \ldots, 4$ ; les 4 matrices de confusion sont additionnées};
+  \end{tikzpicture}
+  \caption{Validation imbriquée utilisée pour le SVM.}
+  \label{fig:imbriquee}
+\end{figure}
+
+Le réglage retenu change souvent d'un pli à l'autre : il existe beaucoup de bons réglages équivalents. Nous avons pris le 4-fold plutôt que le LOO parce que chaque pli demande 147 apprentissages.
 
 \subsection{Résultats}
 

@@ -47,6 +47,13 @@ build/svm_study --csv            # produit results/svm_grille_6.csv et svm_vs_kn
 python scripts/plot_svm.py       # écrit results/svm_etape_2d.png (grille C x gamma)
 ```
 
+Figures complémentaires du rapport (projection ACP des 5 descripteurs, matrice de
+confusion du vote sur 18 classes) :
+
+```bash
+python scripts/plot_acp_confusion.py   # écrit results/acp_descripteurs.png et cm_vote_18.png
+```
+
 ## Données
 
 La base n'est pas versionnée. Télécharger les signatures depuis

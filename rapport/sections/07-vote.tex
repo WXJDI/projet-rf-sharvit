@@ -11,29 +11,12 @@ Avec cinq votants et six classes, il peut y avoir des égalités (par exemple 2 
   \item \textbf{plus proche voisin} : parmi les classes à égalité, on garde celle qui a été proposée avec la plus petite distance.
 \end{itemize}
 
-
 Le programme compte aussi les égalités et les cas où les cinq descripteurs sont unanimes.
 
 \subsection{Résultats sur 6 classes}
 
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabular}{l c c c c c}
-    \toprule
-    Configuration des votants & $T_{reco}$ (\%) & $F$ & Égalités & Unanimes \\
-    \midrule
-    $k=1$, $L_2$, normalisation adaptée & 100,00 & 1,000 & 0 & 55 / 72 \\
-    $k=1$, $L_2$, tout en min-max       & 98,61  & 0,987 & 0 & 53 / 72 \\
-    $k=3$, $L_1$, normalisation adaptée & 100,00 & 1,000 & 0 & 53 / 72 \\
-    meilleur réglage de chaque descripteur & 100,00 & 1,000 & 0 & 61 / 72 \\
-    \bottomrule
-  \end{tabular}
-  \caption{Vote majoritaire des 5 descripteurs, 6 classes, LOO (les deux règles de départage donnent ici les mêmes résultats).}
-  \label{tab:vote6}
-\end{table}
 
-Sur 6 classes, le vote est presque toujours parfait. Le chiffre intéressant est la colonne «~unanimes~» : les cinq descripteurs ne sont d'accord que pour 55 formes sur 72, et pourtant le vote ne se trompe jamais. Sur 17 formes, au moins un descripteur se trompe (souvent SA), mais jamais assez pour faire basculer la majorité. Il n'y a aucune égalité sur 6 classes : la règle de départage ne servira que sur 18 classes.
+Sur 6 classes (LOO), nous avons essayé quatre configurations de votants ($k=1$ ou 3, $L_1$ ou $L_2$, normalisation adaptée ou tout en min-max, meilleur réglage de chaque descripteur). Le vote est parfait dans trois cas sur quatre, et à 98,61\,\% ($F=0{,}987$) tout en min-max. Le chiffre intéressant est l'unanimité : les cinq descripteurs ne sont d'accord que pour 55 formes sur 72 (61 avec les meilleurs réglages), et pourtant le vote ne se trompe jamais. Sur 17 formes, au moins un descripteur se trompe (souvent SA), mais jamais assez pour faire basculer la majorité. Il n'y a aucune égalité sur 6 classes : la règle de départage ne servira que sur 18 classes.
 
 \subsection{Courbes précision/rappel (3c)}
 

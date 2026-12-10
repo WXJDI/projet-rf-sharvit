@@ -3,7 +3,7 @@
 
 \subsection{Comportement selon le protocole de test (4a)}
 
-Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (tableau~\ref{tab:protocoles6}). Nous avons donc refait l'étude sur 18 classes, avec deux questions : le taux change-t-il avec le protocole, et est-il stable d'un pli à l'autre ? Pour la seconde, le programme évalue chaque pli séparément (détail dans \nolinkurl{results/protocoles_4a.csv}) ; en LOO, un pli vaut 0 ou 100\,\%, donc cette dispersion n'a de sens que pour les k-fold.
+Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (section~\ref{sec:protocole}). Nous avons donc refait l'étude sur 18 classes, avec deux questions : le taux change-t-il avec le protocole, et est-il stable d'un pli à l'autre ? Pour la seconde, le programme évalue chaque pli séparément (détail dans \nolinkurl{results/protocoles_4a.csv}) ; en LOO, un pli vaut 0 ou 100\,\%, donc cette dispersion n'a de sens que pour les k-fold.
 
 \begin{figure}[tbp]
   \centering
@@ -66,16 +66,28 @@ Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu, 
   \item \textbf{le vote} résiste le mieux, avec seulement 2,3 points de perte. Sur 18 classes, il fait mieux que chacun des descripteurs pris seul, alors que sur 6 classes il ne faisait qu'égaler les meilleurs.
 \end{itemize}
 
-Sur 18 classes, le vote ne fait que 5 erreurs sur 216 (matrice dans \nolinkurl{results/cm_vote_18_adaptee.csv}). Ce sont des formes proches en silhouette : un chameau (C4) classé éléphant (C8), deux oiseaux (C1) classés camion (C7) et tortue (C18), etc. Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
+\begin{figure}[tbp]
+  \centering
+  \begin{minipage}[c]{0.38\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{cm_vote_18}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.58\textwidth}
+    \caption{Matrice de confusion du vote sur 18 classes (LOO, normalisation adaptée). En bleu, les formes bien classées ; en orange, les 5 erreurs. Elles concernent des silhouettes proches : un chameau (C4) classé éléphant (C8), deux oiseaux (C1) classés camion (C7) et tortue (C18), une fourche (C10) classée camion, et une forme C16 classée cœur (C14). Seul le camion (C7) «~attire~» deux formes d'autres classes ; les erreurs sont dispersées, et la F-mesure (0,978) reste donc collée au taux de reconnaissance.}
+    \label{fig:cmvote}
+  \end{minipage}
+\end{figure}
+
+Sur 18 classes, le vote ne fait donc que 5 erreurs sur 216 (figure~\ref{fig:cmvote}). Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
 
 \subsection{Discussion (4c)}
 
-\paragraph{Impact des approches.} Sur cette base, le k-NN avec $k=1$ est difficile à battre : il est simple, sans apprentissage, et donne déjà 97\,\% avec GFD sur 18 classes. Le k-means montre que les classes forment de vrais groupes dans l'espace des descripteurs, puisqu'il les retrouve presque sans erreur sans aucune étiquette ; mais il dépend beaucoup de l'initialisation et de la normalisation, et échoue quand les classes se recouvrent (SA). Dans tous les cas, le choix du descripteur pèse bien plus que celui de la distance ou de $k$. Le vote est l'approche la plus fiable dès que le problème devient difficile : il compense les faiblesses d'un descripteur par les autres. Le SVM (section~\ref{sec:svm}) fait un peu mieux que le 1-NN sur 18 classes, mais pas mieux que le vote, et demande beaucoup plus de calcul.
+\paragraph{Impact des approches.} Sur cette base, le k-NN avec $k=1$ est difficile à battre : il est simple, sans apprentissage, et donne déjà 97\,\% avec GFD sur 18 classes. Le k-means retrouve les classes presque sans erreur sans aucune étiquette, ce qui confirme qu'elles forment de vrais groupes (figure~\ref{fig:acp}), mais il dépend de l'initialisation et de la normalisation et échoue avec SA. Le vote est l'approche la plus fiable dès que le problème devient difficile. Le SVM fait un peu mieux que le 1-NN sur 18 classes, mais pas mieux que le vote, pour beaucoup plus de calcul.
 
 \paragraph{Améliorations possibles.}
 \begin{itemize}
   \item \textbf{Pondérer le vote.} SA pèse autant que GFD alors qu'il est bien moins fiable : on pourrait pondérer chaque descripteur par son taux sur l'apprentissage.
-  \item \textbf{Choisir les réglages proprement.} Choisir $k$, la distance et la normalisation par une validation croisée \emph{interne} à l'apprentissage, comme nous l'avons fait pour le SVM, éviterait le biais vu plus haut.
-  \item \textbf{Combiner les descripteurs autrement.} La concaténation (CONCAT, section~\ref{sec:svm}) égale le vote ; on pourrait aller plus loin en pondérant les composantes (Mahalanobis, sélection des composantes utiles).
+  \item \textbf{Choisir les réglages proprement.} Régler le k-NN par validation imbriquée, comme le SVM, éviterait le biais vu plus haut.
+  \item \textbf{Combiner les descripteurs autrement.} Au-delà de la concaténation, on pourrait pondérer les composantes (Mahalanobis, sélection de composantes).
   \item \textbf{Plus de données.} On pourrait générer des formes par rotation ou petite déformation des images, puis recalculer les descripteurs.
 \end{itemize}

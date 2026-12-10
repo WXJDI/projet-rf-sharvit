@@ -2,10 +2,10 @@
 
 De ce projet, qui nous a fait appliquer la plupart des notions du cours, nous retenons trois choses.
 
-D'abord, \textbf{la représentation compte plus que le classifieur}. Sur 18 classes, GFD atteint 97\,\% avec un simple 1-NN, alors que SA ne dépasse pas 61\,\%. Changer de distance ou de valeur de $k$ ne fait gagner que quelques points, alors qu'une mauvaise normalisation peut en faire perdre plus de trente au k-means.
+D'abord, \textbf{la représentation compte plus que le classifieur}. Sur 18 classes, GFD atteint 97\,\% avec un simple 1-NN, alors que SA ne dépasse pas 61\,\%. La distance et $k$ ne changent que quelques points, alors qu'une mauvaise normalisation en coûte plus de trente au k-means.
 
 Ensuite, \textbf{combiner les descripteurs est payant} dès que le problème devient difficile : sur 18 classes, le vote dépasse chacun des descripteurs (97,7\,\%) et ne perd que 2,3 points depuis 6 classes.
 
 Enfin, \textbf{la façon d'évaluer change les conclusions}. Sur une base aussi petite, un découpage en deux est pessimiste et instable, et régler en regardant le test donne des chiffres trop beaux.
 
-Le SVM (étape 2d) le confirme : il gagne un à deux points sur le 1-NN sur 18 classes, mais ne sauve pas SA. Les prolongements les plus naturels seraient un vote pondéré par la fiabilité de chaque descripteur, et un vote qui mélange k-NN et SVM. Les commandes pour reproduire tous les résultats sont dans le \texttt{README.md} du dépôt.
+Le SVM le confirme : il gagne un à deux points sur le 1-NN, mais ne sauve pas SA. Le prolongement le plus naturel serait un vote pondéré par la fiabilité de chaque descripteur, mêlant k-NN et SVM.

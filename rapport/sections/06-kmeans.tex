@@ -23,17 +23,18 @@ Le k-means renvoie des numéros de clusters, pas des classes : le cluster 0 n'a 
 
 \subsection{Résultats sur 6 classes}
 
+%% Panneau droit de results/kmeans_6_classes.png (le panneau gauche repete le tableau)
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\textwidth]{kmeans_6_classes}
-  \caption{k-means sur 6 classes : taux de reconnaissance après appariement selon la normalisation (à gauche) et choix de $k$ (à droite, pureté et ARI pour ART et YNG).}
-  \label{fig:kmeans}
-\end{figure}
-
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabular}{l ccc ccc}
+  \begin{minipage}[c]{0.4\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{kmeans_choix_k}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.57\textwidth}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{l ccc ccc}
     \toprule
     & \multicolumn{3}{c}{$T_{reco}$ (\%)} & \multicolumn{3}{c}{ARI} \\
     \cmidrule(lr){2-4}\cmidrule(lr){5-7}
@@ -46,14 +47,15 @@ Le k-means renvoie des numéros de clusters, pas des classes : le cluster 0 n'a 
     ZRK & 97,22 & \textbf{98,61} & 75,00 & 0,930 & 0,966 & 0,639 \\
     \bottomrule
   \end{tabular}
-  \caption{k-means ($k=6$, k-means++, 30 relances, $L_2$) sur les 72 formes des 6 premières classes.}
-  \label{tab:kmeans}
-\end{table}
+  \end{minipage}
+  \caption{k-means sur 6 classes ($k$-means++, 30 relances, $L_2$). À gauche : pureté et ARI selon le nombre de clusters $k$ (ART et YNG). À droite : taux de reconnaissance après appariement et ARI pour $k=6$, selon la normalisation.}
+  \label{fig:kmeans}
+\end{figure}
 
 Le k-means s'en sort très bien avec ART, GFD, ZRK et YNG, à condition de bien choisir la normalisation : avec le bon réglage, ces quatre descripteurs retrouvent les 6 classes à une ou trois formes près, \textbf{sans jamais avoir vu les étiquettes}. On retrouve les mêmes tendances qu'avec le k-NN : GFD doit rester brut (il perd 35 points en min-max), YNG doit être normalisé (+22 points). Le z-score est presque toujours le moins bon choix : il donne autant de poids aux composantes peu variables qu'aux autres.
 
 \textbf{SA est clairement le point faible.} Sa matrice de confusion (fichier \nolinkurl{results/cm_kmeans_6_SA.csv}) montre que l'oiseau (C1) tombe presque entièrement dans le cluster de l'os (C2), le chameau (C4) en grande partie aussi, et que 10 voitures (C5) sur 12 sont mêlées à la forme allongée C3. La signature angulaire décrit la distance du centre au contour : deux silhouettes allongées ou deux silhouettes «~rondes avec des pattes~» ont des signatures proches, même si elles n'ont rien à voir pour un humain.
 
-\paragraph{Choix de k.} Pour vérifier que $k=6$ est un choix raisonnable sans utiliser les étiquettes, nous avons fait varier $k$ de 4 à 12 (figure~\ref{fig:kmeans}, à droite). La SSE diminue toujours quand $k$ augmente, sans coude vraiment net. La pureté ne peut que monter avec $k$ (avec 12 clusters, chaque classe peut être coupée en deux). L'ARI est plus parlant : il pénalise ce découpage excessif et atteint son maximum à $k=6$ pour tous les descripteurs sauf SA (0,966 pour ART, puis 0,877 à $k=8$). Pour SA, l'ARI continue de monter avec $k$ : ses classes sont tellement mélangées qu'aucun découpage en 6 groupes ne les retrouve.
+\paragraph{Choix de k.} Pour vérifier que $k=6$ est un choix raisonnable sans utiliser les étiquettes, nous avons fait varier $k$ de 4 à 12 (figure~\ref{fig:kmeans}, à gauche). La SSE diminue toujours quand $k$ augmente, sans coude vraiment net. La pureté ne peut que monter avec $k$ (avec 12 clusters, chaque classe peut être coupée en deux). L'ARI est plus parlant : il pénalise ce découpage excessif et atteint son maximum à $k=6$ pour tous les descripteurs sauf SA (0,966 pour ART, puis 0,877 à $k=8$). Pour SA, l'ARI continue de monter avec $k$ : ses classes sont tellement mélangées qu'aucun découpage en 6 groupes ne les retrouve.
 
 \paragraph{Généralisation.} Pour comparer avec les méthodes supervisées, nous avons aussi évalué le k-means en k-fold : les clusters et l'appariement sont appris sur les plis d'apprentissage, puis chaque forme de test prend la classe de son centre le plus proche. Avec la normalisation adaptée, ART reste à 97--99\,\% et YNG à 94--96\,\%. En revanche, GFD descend vers 90\,\% et ZRK varie entre 89 et 99\,\% selon le nombre de plis. Avec moins de formes, un mauvais minimum local a plus d'effet.
