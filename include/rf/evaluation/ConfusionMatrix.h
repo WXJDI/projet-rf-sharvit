@@ -13,7 +13,7 @@
 
 namespace rf {
 
-// Metriques d'une classe (cf. CoursRF2, slides 9-10)
+// Metriques d'une classe (voir CoursRF2, slides 9 et 10)
 struct ClassMetrics {
     int label = 0;           // numero de classe (1..C)
     int truePositives = 0;   // VP : bien reconnus

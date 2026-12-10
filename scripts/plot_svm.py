@@ -30,10 +30,12 @@ plt.rcParams.update({
 })
 
 
+# Ecrit 0.5 sous la forme 2^-1 pour les axes
 def pow2_label(v):
     return f"$2^{{{int(round(np.log2(v)))}}}$"
 
 
+# Grille (C, gamma) en couleur, avec le taux ecrit dans chaque case
 def heatmap(ax, grid, name):
     g = grid[grid.descripteur == name].pivot(index="C", columns="gamma", values="t_reco") * 100
     im = ax.imshow(g.values, cmap="Blues", vmin=0, vmax=100, aspect="auto")
@@ -49,6 +51,7 @@ def heatmap(ax, grid, name):
     return im
 
 
+# Lit la grille du SVM et ecrit l'image dans results/
 def main():
     grid = pd.read_csv(RESULTS / "svm_grille_6.csv")
     fig, ax = plt.subplots(figsize=(5.4, 4.4))

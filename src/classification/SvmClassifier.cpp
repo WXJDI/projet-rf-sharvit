@@ -79,6 +79,7 @@ void SvmClassifier::fit(const std::vector<Sample>& training) {
     m->dimension = training.front().features.size();
     if (m->dimension == 0) throw std::invalid_argument("SvmClassifier::fit : vecteurs vides");
 
+    // Conversion des echantillons au format de libsvm
     m->nodes.reserve(training.size());
     for (const Sample& s : training) {
         if (s.features.size() != m->dimension)
@@ -92,13 +93,15 @@ void SvmClassifier::fit(const std::vector<Sample>& training) {
     m->problem.y = m->labels.data();
     m->problem.x = m->rows.data();
 
+    // Reglages de libsvm : classification C-SVC avec le noyau choisi.
+    // Les autres valeurs sont celles que libsvm prend par defaut.
     svm_parameter& p = m->parameter;
     p.svm_type = C_SVC;
     p.kernel_type = (params_.kernel == SvmKernel::Linear) ? LINEAR : RBF;
     p.degree = 3;
     p.gamma = params_.gamma > 0 ? params_.gamma : 1.0 / static_cast<double>(m->dimension);
     p.coef0 = 0;
-    p.cache_size = 100;  // Mo
+    p.cache_size = 100;  // taille du cache en Mo
     p.eps = 1e-3;
     p.C = params_.C;
     p.nr_weight = 0;
@@ -121,6 +124,7 @@ int SvmClassifier::predict(const FeatureVector& features) const {
     if (features.size() != model_->dimension)
         throw std::invalid_argument("SvmClassifier::predict : dimension differente de l'apprentissage");
     const std::vector<svm_node> query = toNodes(features);
+    // svm_predict renvoie la classe sous forme de double, on l'arrondit en entier
     return static_cast<int>(std::lround(svm_predict(model_->model, query.data())));
 }
 

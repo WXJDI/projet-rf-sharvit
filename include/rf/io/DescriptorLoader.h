@@ -1,8 +1,8 @@
 // DescriptorLoader.h - Lecture des fichiers de signatures SharvitB2
 //
 // Les descripteurs disponibles sont declares a un seul endroit (le
-// "registre" knownDescriptors). Ajouter un descripteur = ajouter une ligne,
-// sans toucher au reste du code.
+// "registre" knownDescriptors). Pour ajouter un descripteur, il suffit
+// d'ajouter une ligne, sans toucher au reste du code.
 #ifndef RF_IO_DESCRIPTOR_LOADER_H
 #define RF_IO_DESCRIPTOR_LOADER_H
 

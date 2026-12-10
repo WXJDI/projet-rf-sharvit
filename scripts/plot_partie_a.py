@@ -51,6 +51,7 @@ plt.rcParams.update({
 })
 
 
+# Affiche l'axe des y en pourcentage
 def percent_axis(ax):
     ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=6, integer=True))
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f} %"))
@@ -66,6 +67,7 @@ def best_configs(grid):
     return g.groupby("descripteur").head(1).set_index("descripteur")
 
 
+# Taux en fonction de k, une courbe par descripteur (meilleure normalisation et distance)
 def plot_effet_k(grid, best):
     fig, ax = plt.subplots(figsize=(7, 4.2))
     for i, name in enumerate(DESCRIPTORS):
@@ -93,6 +95,7 @@ def plot_effet_k(grid, best):
     plt.close(fig)
 
 
+# Compare L1, L2 et L3 : meilleur taux et taux moyen pour chaque descripteur
 def plot_distances(grid):
     distances = ["L1", "L2", "L3"]
     best = grid.groupby(["descripteur", "distance"]).t_reco.max().unstack() * 100
@@ -121,6 +124,7 @@ def plot_distances(grid):
     plt.close(fig)
 
 
+# Taux moyen des 5 descripteurs en fonction de k, une courbe par protocole
 def plot_k_selon_protocole(kp):
     order = ["2-fold", "4-fold", "6-fold", "LOO"]
     sizes = {"2-fold": "6 app. / classe", "4-fold": "9 app. / classe",
@@ -143,6 +147,7 @@ def plot_k_selon_protocole(kp):
     plt.close(fig)
 
 
+# Effet du protocole sur 18 classes : taux final et ecart entre les plis
 def plot_protocoles(proto, classes=18):
     order = ["2-fold", "4-fold", "6-fold", "LOO"]
     suffix = f"_{classes}"
@@ -186,6 +191,7 @@ def plot_protocoles(proto, classes=18):
     plt.close(fig)
 
 
+# Lit les CSV puis ecrit les quatre images dans results/
 def main():
     grid = pd.read_csv(RESULTS / "knn_etude_k_distance_6.csv")
     best = best_configs(grid)

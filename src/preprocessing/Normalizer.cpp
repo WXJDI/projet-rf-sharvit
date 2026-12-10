@@ -8,7 +8,7 @@
 namespace rf {
 
 // En dessous de ce seuil, une composante est consideree comme constante.
-// Composantes quasi constantes : 1er coefficient de SA (~ 1 +/- 1e-5), derniere
+// Composantes quasi constantes : 1er coefficient de SA (environ 1, a 1e-5 pres), derniere
 // composante nulle d'ART. Seuil 1e-4 pour ne pas amplifier le bruit d'arrondi.
 static constexpr double kEpsilon = 1e-4;
 
@@ -29,7 +29,7 @@ void Normalizer::transform(std::vector<Sample>& samples) const {
     for (auto& s : samples) transform(s);
 }
 
-// ---------------------------------------------------------------------------
+// Min-max : on retient le minimum et l'etendue (max - min) de chaque composante
 void MinMaxNormalizer::fit(const std::vector<Sample>& training) {
     min_.clear();
     range_.clear();
@@ -49,7 +49,7 @@ void MinMaxNormalizer::fit(const std::vector<Sample>& training) {
 
 void MinMaxNormalizer::transform(Sample& sample) const { scale(sample, min_, range_); }
 
-// ---------------------------------------------------------------------------
+// Z-score : on retient la moyenne et l'ecart-type de chaque composante
 void ZScoreNormalizer::fit(const std::vector<Sample>& training) {
     mean_.clear();
     stdDev_.clear();
@@ -74,7 +74,7 @@ void ZScoreNormalizer::fit(const std::vector<Sample>& training) {
 
 void ZScoreNormalizer::transform(Sample& sample) const { scale(sample, mean_, stdDev_); }
 
-// ---------------------------------------------------------------------------
+// Cree l'objet de normalisation qui correspond au type
 std::unique_ptr<Normalizer> makeNormalizer(NormalizationType type) {
     switch (type) {
         case NormalizationType::MinMax: return std::make_unique<MinMaxNormalizer>();

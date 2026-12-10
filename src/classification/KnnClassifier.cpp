@@ -14,6 +14,7 @@ KnnClassifier::KnnClassifier(int k, std::shared_ptr<const DistanceMetric> distan
     if (!distance_) throw std::invalid_argument("KnnClassifier : distance manquante");
 }
 
+// Le k-NN n'a rien a calculer pendant l'apprentissage : il garde juste les exemples
 void KnnClassifier::fit(std::vector<Sample> training, int classCount) {
     if (classCount <= 0) throw std::invalid_argument("KnnClassifier::fit : classCount <= 0");
     training_ = std::move(training);
@@ -21,6 +22,7 @@ void KnnClassifier::fit(std::vector<Sample> training, int classCount) {
 }
 
 std::vector<Neighbor> KnnClassifier::rankNeighbors(const FeatureVector& query) const {
+    // Distance entre la requete et chaque exemple d'apprentissage
     std::vector<Neighbor> neighbors;
     neighbors.reserve(training_.size());
     for (size_t i = 0; i < training_.size(); ++i)
@@ -52,16 +54,19 @@ KnnPrediction KnnClassifier::predict(const FeatureVector& query) const {
         minDist[c] = std::min(minDist[c], neighbors[i].distance);
     }
 
+    // On garde la classe qui a le plus de voix
     int best = 1;
     for (int c = 2; c <= classCount_; ++c) {
         if (votes[c] > votes[best]) {
             best = c;
         } else if (votes[c] == votes[best] && votes[c] > 0) {
-            // Egalite de voix : la classe la plus proche en moyenne l'emporte
+            // Egalite de voix : la classe dont les voisins sont les plus proches
+            // (plus petite somme des distances) l'emporte
             if (sumDist[c] < sumDist[best]) best = c;
         }
     }
 
+    // La confiance est la part des k voisins qui ont vote pour la classe gagnante
     KnnPrediction prediction;
     prediction.label = best;
     prediction.confidence = static_cast<double>(votes[best]) / static_cast<double>(k_);

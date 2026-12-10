@@ -1,7 +1,8 @@
 // KnnExperiment.h - Evaluation du k-NN selon un protocole de test (etapes 3, 4)
 //
-// Assemble les briques : protocole (Splitter) -> normalisation apprise sur
-// l'apprentissage -> classifieur k-NN -> matrice de confusion.
+// Assemble les briques dans cet ordre : le protocole (Splitter) decoupe les
+// donnees, la normalisation est apprise sur l'apprentissage, le k-NN classe
+// les formes de test, et on remplit la matrice de confusion.
 #ifndef RF_EXPERIMENT_KNN_EXPERIMENT_H
 #define RF_EXPERIMENT_KNN_EXPERIMENT_H
 

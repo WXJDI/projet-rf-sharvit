@@ -1,11 +1,11 @@
-// Normalizer.h - Normalisation des vecteurs caracteristiques (pattern Strategy)
+// Normalizer.h - Normalisation des vecteurs caracteristiques
 //
-// Toutes les normalisations ont la meme interface (fit / transform) : le reste
-// du code manipule un "Normalizer" sans savoir lequel. Ajouter une methode =
-// ecrire une nouvelle classe, sans modifier le code qui l'utilise.
+// Toutes les normalisations ont les memes fonctions fit et transform. Le reste
+// du code manipule un Normalizer sans savoir lequel c'est (patron Strategie).
+// Pour ajouter une methode, il suffit d'ecrire une nouvelle classe.
 //
-// Regle importante : fit() s'appelle sur l'ensemble d'APPRENTISSAGE seulement,
-// puis transform() s'applique a l'apprentissage ET au test. Sinon on utiliserait
+// Regle importante : fit() s'appelle seulement sur l'ensemble d'apprentissage,
+// puis transform() s'applique a l'apprentissage et au test. Sinon on utiliserait
 // des informations sur le test, ce qui fausserait l'evaluation.
 #ifndef RF_PREPROCESSING_NORMALIZER_H
 #define RF_PREPROCESSING_NORMALIZER_H
@@ -65,7 +65,7 @@ private:
     std::vector<double> mean_, stdDev_;
 };
 
-// Fabrique (pattern Factory) : cree une normalisation a partir de son type
+// Cree la normalisation qui correspond au type demande
 enum class NormalizationType { None, MinMax, ZScore };
 std::unique_ptr<Normalizer> makeNormalizer(NormalizationType type);
 

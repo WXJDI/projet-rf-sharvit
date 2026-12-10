@@ -8,11 +8,14 @@
 
 namespace rf {
 
+// Une ligne par vraie classe et une colonne par classe predite. Les classes
+// commencent a 1 mais le tableau commence a 0, d'ou les "- 1" plus bas.
 ConfusionMatrix::ConfusionMatrix(int classCount)
     : classCount_(classCount), cells_(classCount, std::vector<int>(classCount, 0)) {
     if (classCount <= 0) throw std::invalid_argument("classCount doit etre strictement positif");
 }
 
+// Remplit une matrice a partir des vraies classes et des classes predites
 ConfusionMatrix ConfusionMatrix::fromLabels(int classCount, const std::vector<int>& actual,
                                             const std::vector<int>& predicted) {
     if (actual.size() != predicted.size())
@@ -22,6 +25,7 @@ ConfusionMatrix ConfusionMatrix::fromLabels(int classCount, const std::vector<in
     return matrix;
 }
 
+// Verifie qu'un numero de classe est bien entre 1 et classCount
 void ConfusionMatrix::checkLabel(int label, const char* context) const {
     if (label < 1 || label > classCount_)
         throw std::out_of_range(std::string(context) + ": classe hors bornes (" +
@@ -48,6 +52,7 @@ int ConfusionMatrix::total() const {
     return sum;
 }
 
+// Taux de reconnaissance : la diagonale (bonnes reponses) divisee par le total
 double ConfusionMatrix::recognitionRate() const {
     const int tot = total();
     if (tot == 0) return 0.0;
@@ -58,6 +63,7 @@ double ConfusionMatrix::recognitionRate() const {
 
 double ConfusionMatrix::confusionRate() const { return 1.0 - recognitionRate(); }
 
+// Precision, rappel et F-mesure d'une classe, avec les formules du cours
 ClassMetrics ConfusionMatrix::classMetrics(int label) const {
     checkLabel(label, "ConfusionMatrix::classMetrics");
     const int c = label - 1;
@@ -69,6 +75,7 @@ ClassMetrics ConfusionMatrix::classMetrics(int label) const {
     for (int i = 0; i < classCount_; ++i)
         if (i != c) m.falsePositives += cells_[i][c];  // autre classe predite comme c
 
+    // On evite la division par zero quand une classe n'est jamais predite
     m.support = m.truePositives + m.falseNegatives;
     const int tp = m.truePositives;
     m.precision = (tp + m.falsePositives > 0)
@@ -80,6 +87,8 @@ ClassMetrics ConfusionMatrix::classMetrics(int label) const {
     return m;
 }
 
+// Moyennes sur toutes les classes. f1FromMacro applique la formule du cours
+// 2PR / (P + R) aux moyennes P et R, macroF1 fait la moyenne des F1 de chaque classe.
 GlobalMetrics ConfusionMatrix::globalMetrics() const {
     GlobalMetrics g;
     g.total = total();
@@ -103,6 +112,7 @@ GlobalMetrics ConfusionMatrix::globalMetrics() const {
     return g;
 }
 
+// Affiche la matrice avec le total de chaque ligne et de chaque colonne
 void ConfusionMatrix::print(std::ostream& out, const std::string& title) const {
     if (!title.empty()) out << "=== " << title << " ===\n";
     const int w = (classCount_ > 9) ? 4 : 5;
@@ -136,6 +146,7 @@ void ConfusionMatrix::print(std::ostream& out, const std::string& title) const {
         << ", F1(P,R) = " << g.f1FromMacro << ", F1_macro = " << g.macroF1 << "\n";
 }
 
+// Ecrit la matrice dans un fichier CSV (lu ensuite par les scripts Python)
 void ConfusionMatrix::exportCsv(const std::string& path) const {
     std::ofstream file(path);
     if (!file) throw std::runtime_error("Impossible d'ouvrir " + path + " en ecriture");

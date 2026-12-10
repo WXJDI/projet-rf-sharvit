@@ -2,8 +2,8 @@
 //
 // Principe : pour classer une forme inconnue, on cherche les k formes
 // d'apprentissage les plus proches (selon une distance) et on fait voter leurs
-// classes. La distance est un objet DistanceMetric (pattern Strategy) : le
-// classifieur fonctionne avec L1, L2, Lp... sans changer de code.
+// classes. La distance est passee sous forme d'objet DistanceMetric, donc le
+// classifieur marche avec L1, L2 ou Lp sans changer son code.
 #ifndef RF_CLASSIFICATION_KNN_CLASSIFIER_H
 #define RF_CLASSIFICATION_KNN_CLASSIFIER_H
 

@@ -7,6 +7,8 @@
 
 namespace rf {
 
+// C va de 2^-1 a 2^11 et gamma de 2^-9 a 2^3, en multipliant par 4 a chaque pas
+// (7 valeurs pour chacun, donc 49 reglages)
 SvmGrid defaultSvmGrid() {
     SvmGrid grid;
     for (int e = -1; e <= 11; e += 2) grid.C.push_back(std::ldexp(1.0, e));
@@ -14,6 +16,7 @@ SvmGrid defaultSvmGrid() {
     return grid;
 }
 
+// Meme principe que evaluateKnn, avec un SVM entraine sur chaque pli
 ConfusionMatrix evaluateSvm(const Dataset& dataset, int classCount, const SvmConfig& config,
                             const Splitter& splitter) {
     ConfusionMatrix confusion(classCount);
@@ -35,6 +38,7 @@ SvmParams selectSvmParams(const std::vector<Sample>& training, int classCount,
 
     SvmParams best;
     double bestRate = -1.0;
+    // On essaie toute la grille et on garde le meilleur taux en validation croisee
     for (double C : grid.C) {
         for (double gamma : grid.gamma) {
             const SvmConfig config{SvmParams{SvmKernel::Rbf, C, gamma}, normalization};

@@ -7,6 +7,8 @@
 
 namespace rf {
 
+// Pour chaque pli : on normalise, on donne l'apprentissage au k-NN, puis on
+// classe chaque forme de test et on note le resultat dans la matrice.
 ConfusionMatrix evaluateKnn(const Dataset& dataset, int classCount, const KnnConfig& config,
                             const Splitter& splitter) {
     ConfusionMatrix confusion(classCount);
@@ -33,6 +35,7 @@ PrecisionRecallResult evaluateKnnPrecisionRecall(const Dataset& dataset, const K
 
     // Ici seul le classement des voisins sert : k = 1 est sans effet
     KnnClassifier knn(1, makeDistance(config.p));
+    // predict() n'est pas appele ici, le nombre de classes n'a donc pas d'importance
     const int classCountUnused = 1;
 
     for (const Fold& fold : LeaveOneOut().split(dataset.samples)) {
@@ -41,6 +44,7 @@ PrecisionRecallResult evaluateKnnPrecisionRecall(const Dataset& dataset, const K
         const Sample& query = data.test.front();
 
         const std::vector<Neighbor> neighbors = knn.rankNeighbors(query.features);
+        // On garde la classe des K premiers voisins
         std::vector<int> topK;
         topK.reserve(K);
         for (int r = 0; r < K; ++r) topK.push_back(neighbors[r].label);

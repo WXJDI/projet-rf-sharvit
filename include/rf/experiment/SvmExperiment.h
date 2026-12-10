@@ -4,7 +4,7 @@
 //   - evaluateSvm : reglage (C, gamma) fixe, comme pour le k-NN ;
 //   - evaluateSvmNested : validation imbriquee. Pour chaque pli "externe", le
 //     reglage est choisi par une validation croisee "interne" sur les donnees
-//     d'apprentissage SEULES, puis le SVM est entraine et teste. Les formes de
+//     d'apprentissage seulement, puis le SVM est entraine et teste. Les formes de
 //     test n'ont jamais servi a choisir le reglage : l'estimation n'est pas biaisee.
 #ifndef RF_EXPERIMENT_SVM_EXPERIMENT_H
 #define RF_EXPERIMENT_SVM_EXPERIMENT_H

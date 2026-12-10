@@ -31,18 +31,19 @@
 namespace fs = std::filesystem;
 using namespace rf;
 
+// Affiche un titre de partie encadre par deux lignes
 static void printTitle(const std::string& title) {
     std::cout << "\n" << std::string(78, '=') << "\n" << title << "\n" << std::string(78, '=') << "\n";
 }
 
-// Puissance de 2 lisible : 0.5 -> "2^-1"
+// Ecrit une puissance de 2 de facon lisible : 0.5 donne "2^-1"
 static std::string pow2(double v) {
     std::ostringstream s;
     s << "2^" << static_cast<int>(std::lround(std::log2(v)));
     return s.str();
 }
 
-// Normalisation "adaptee" du k-NN (cf. knn_study) : ART et GFD bruts, sinon min-max
+// Normalisation "adaptee" du k-NN (la meme que dans knn_study) : ART et GFD bruts, sinon min-max
 static NormalizationType knnNormalization(const std::string& name) {
     return (name == "ART" || name == "GFD") ? NormalizationType::None : NormalizationType::MinMax;
 }
@@ -76,9 +77,7 @@ int main(int argc, char** argv) {
         const SvmGrid grid = defaultSvmGrid();
         const LeaveOneOut loo;
 
-        // ==================================================================
         // 1. Recherche en grille de (C, gamma), 6 classes, LOO
-        // ==================================================================
         printTitle("1. SVM RBF : recherche en grille de (C, gamma) (6 classes, LOO, min-max)\n"
                    "   Case = taux de reconnaissance (%)");
         std::vector<Dataset> ds6 = loader.loadAll(6);
@@ -120,9 +119,7 @@ int main(int argc, char** argv) {
         std::cout << "\nRemarque : comme pour le k-NN, choisir le meilleur reglage en regardant le LOO\n"
                      "est optimiste. La partie 2 corrige ce biais par validation imbriquee.\n";
 
-        // ==================================================================
         // 2. Comparaison honnete SVM / k-NN / vote, 6, 12 et 18 classes
-        // ==================================================================
         printTitle("2. Comparaison SVM / 1-NN / vote (protocole 4-fold stratifie)\n"
                    "   SVM : validation imbriquee (C et gamma choisis par 3-fold sur l'apprentissage seul)\n"
                    "   1-NN : L2, normalisation adaptee (ART, GFD bruts ; autres et CONCAT en min-max)");
@@ -172,9 +169,7 @@ int main(int argc, char** argv) {
                 csvCmp << nc << ",VOTE,,," << gv.recognitionRate << "," << gv.f1FromMacro << ",\n";
         }
 
-        // ==================================================================
         // 3. Matrice de confusion du meilleur SVM sur 18 classes
-        // ==================================================================
         std::cout << "\n";
         bestSvm18.print(std::cout, "Matrice de confusion du SVM " + bestSvm18Name +
                                        " (18 classes, 4-fold, validation imbriquee)");

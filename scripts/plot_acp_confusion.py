@@ -29,7 +29,7 @@ DESCRIPTORS = [("ART", "=ART", ".art", None), ("GFD", "=GFD", ".gfd", None),
                ("SA", "=SA", ".sa", "minmax"), ("YNG", "=Yang", ".yng", "minmax"),
                ("ZRK", "=Zernike7", ".zrk.txt", "minmax")]
 N_CLASSES, N_SAMPLES = 6, 12
-EPS = 1e-4  # meme seuil que le Normalizer C++ : composante constante -> 0
+EPS = 1e-4  # meme seuil que le Normalizer C++ : une composante constante est mise a 0
 
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
 MARKERS = ["o", "s", "^", "D", "v", "P"]
@@ -58,6 +58,7 @@ def find_file(folder, stem, ext):
     raise FileNotFoundError(path)
 
 
+# Lit les 72 vecteurs (6 classes x 12) d'un descripteur, avec leur classe
 def load(folder, ext):
     X, y = [], []
     for c in range(1, N_CLASSES + 1):
@@ -69,6 +70,7 @@ def load(folder, ext):
     return np.array(X), np.array(y)
 
 
+# Ramene chaque composante entre 0 et 1, comme MinMaxNormalizer en C++
 def minmax(X):
     lo, hi = X.min(axis=0), X.max(axis=0)
     span = hi - lo
@@ -86,6 +88,7 @@ def pca2(X):
     return Xc @ vt[:2].T, variance[:2]
 
 
+# Figure ACP : un petit graphique par descripteur, une couleur par classe
 def plot_acp():
     fig, axes = plt.subplots(1, 5, figsize=(13, 3.0))
     for ax, (name, folder, ext, norm) in zip(axes, DESCRIPTORS):
@@ -110,6 +113,7 @@ def plot_acp():
     print("ecrit :", out)
 
 
+# Figure de la matrice de confusion du vote sur 18 classes
 def plot_confusion():
     cm = pd.read_csv(RESULTS / "cm_vote_18_adaptee.csv", index_col=0)
     cm = cm.loc[[r for r in cm.index if r.startswith("C")], [c for c in cm.columns if c.startswith("C")]]

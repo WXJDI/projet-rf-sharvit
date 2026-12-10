@@ -34,19 +34,23 @@ double ProtocolResult::maxFoldRate() const {
     return foldRates.empty() ? 0.0 : *std::max_element(foldRates.begin(), foldRates.end());
 }
 
-// Evalue chaque pli seul (evaluate(un_pli) -> matrice) et cumule le tout
+// Evalue les plis un par un pour garder le taux de chacun, puis additionne
+// toutes les matrices pour avoir le resultat global du protocole.
 template <typename EvaluateOneFold>
 static ProtocolResult runPerFold(const std::vector<Sample>& reference, int classCount,
                                  const Splitter& splitter, EvaluateOneFold evaluate) {
     ProtocolResult result{splitter.name(), ConfusionMatrix(classCount), {}, 0, 0};
     const std::vector<Fold> folds = splitter.split(reference);
+    // Tailles d'apprentissage et de test du premier pli (pour l'affichage)
     if (!folds.empty()) {
         result.trainSize = folds.front().train.size();
         result.testSize = folds.front().test.size();
     }
     for (const Fold& fold : folds) {
+        // FixedFolds ne contient que ce pli, donc evaluate ne travaille que sur lui
         const ConfusionMatrix foldMatrix = evaluate(FixedFolds({fold}, splitter.name()));
         result.foldRates.push_back(foldMatrix.recognitionRate());
+        // On ajoute la matrice du pli a la matrice cumulee
         for (int a = 1; a <= classCount; ++a)
             for (int p = 1; p <= classCount; ++p)
                 for (int n = 0; n < foldMatrix.at(a, p); ++n) result.confusion.add(a, p);

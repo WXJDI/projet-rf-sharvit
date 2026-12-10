@@ -1,7 +1,7 @@
 // ProtocolStudy.h - Effet du protocole de test, pli par pli (etape 4a)
 //
-// evaluateKnn / evaluateVote cumulent tous les plis dans UNE matrice de
-// confusion. Pour analyser un protocole, on veut aussi savoir comment le taux
+// evaluateKnn / evaluateVote cumulent tous les plis dans une seule matrice
+// de confusion. Pour analyser un protocole, on veut aussi savoir comment le taux
 // varie d'un pli a l'autre (stabilite de l'estimation). Ce module evalue chaque
 // pli separement, en reutilisant les memes fonctions grace a un Splitter qui
 // renvoie un seul pli (FixedFolds).

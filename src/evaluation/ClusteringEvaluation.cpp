@@ -10,12 +10,10 @@
 
 namespace rf {
 
-// ---------------------------------------------------------------------------
-// Algorithme hongrois (Kuhn-Munkres) : appariement optimal clusters <-> classes.
+// Algorithme hongrois (Kuhn-Munkres) : appariement optimal entre clusters et classes.
 // Maximise la somme des gains sur un graphe biparti (R lignes, C colonnes).
 // Complexite O(min(R,C)^2 * max(R,C)) : negligeable pour R, C <= 18.
 // Retourne matchRow[r] = colonne associee (0..C-1), ou -1 si r non apparie (si R > C).
-// ---------------------------------------------------------------------------
 static std::vector<int> hungarianMaxMatching(const std::vector<std::vector<int>>& gains) {
     const int nRows = static_cast<int>(gains.size());
     const int nCols = nRows > 0 ? static_cast<int>(gains[0].size()) : 0;
@@ -179,7 +177,7 @@ ClusteringEvaluation evaluateClustering(int clusterCount, int classCount,
     }
     const double nmi = (hCluster + hClass > 1e-12) ? (2.0 * mi) / (hCluster + hClass) : 1.0;
 
-    // 4. Appariement optimal cluster -> classe (algorithme hongrois)
+    // 4. Classe associee a chaque cluster (algorithme hongrois)
     const std::vector<int> match = hungarianMaxMatching(cont);
     std::vector<int> mapping(clusterCount, 1);
     for (int cl = 0; cl < clusterCount; ++cl) {

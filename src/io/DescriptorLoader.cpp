@@ -58,6 +58,7 @@ static std::string samplePath(const std::string& folder, const std::string& stem
 DescriptorLoader::DescriptorLoader(std::string root, int samplesPerClass)
     : root_(std::move(root)), samplesPerClass_(samplesPerClass) {}
 
+// Lit les fichiers de chaque classe et verifie qu'ils ont tous la meme dimension
 Dataset DescriptorLoader::load(const DescriptorInfo& descriptor, int classCount) const {
     Dataset dataset;
     dataset.name = descriptor.name;
@@ -90,6 +91,7 @@ std::vector<Dataset> DescriptorLoader::loadAll(int classCount) const {
     return all;
 }
 
+// On part du premier descripteur et on ajoute a la suite les composantes des autres
 Dataset concatenate(const std::vector<Dataset>& datasets, const std::string& name) {
     if (datasets.empty()) throw std::invalid_argument("concatenate : aucun descripteur");
     Dataset result;
