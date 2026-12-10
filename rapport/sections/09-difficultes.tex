@@ -5,7 +5,7 @@
 
 \paragraph{Les égalités.} Garder la première classe rencontrée en cas d'égalité de voix favoriserait toujours la classe de plus petit numéro : nous avons ajouté des règles de départage explicites et un \texttt{stable\_sort}.
 
-\paragraph{Le k-means et le hasard.} Avec la même graine, nous ne retrouvions pas les mêmes chiffres sur nos deux ordinateurs : les distributions aléatoires de la bibliothèque standard C++ (\texttt{std::uniform\_real\_distribution}\ldots) ne sont pas implémentées de la même façon par tous les compilateurs. L'écart est en général nul, mais pour ZRK en z-score, une machine trouve 75\,\% et l'autre 97\,\%, signe d'un réglage instable. Nos chiffres du k-means viennent tous d'une même machine.
+\paragraph{Le k-means et le hasard.} Avec la même graine, nous ne retrouvions pas les mêmes chiffres sur nos deux ordinateurs : les distributions aléatoires de la bibliothèque standard C++ (\texttt{std::\allowbreak uniform\_real\_distribution}\ldots) ne sont pas implémentées de la même façon par tous les compilateurs. L'écart est en général nul, mais pour ZRK en z-score, une machine trouve 75\,\% et l'autre 97\,\%, signe d'un réglage instable. Nos chiffres du k-means viennent tous d'une même machine.
 
 \paragraph{La compilation sous Windows.} Nos exécutables MinGW refusaient de se lancer sur l'un de nos postes (conflit entre deux versions de la DLL \texttt{libstdc++}). L'option \texttt{-static} à l'édition de liens a réglé le problème.
 

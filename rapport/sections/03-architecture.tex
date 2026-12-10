@@ -7,7 +7,7 @@ Notre première version tenait dans quelques gros fichiers, avec un \texttt{main
 
 Le code (environ 2\,500 lignes pour la bibliothèque, 1\,000 pour les programmes et 450 pour les tests, sans compter libsvm) est rangé en modules, chacun avec une seule responsabilité. Les en-têtes sont dans \texttt{include/rf/<module>/} et les implémentations dans \texttt{src/<module>/}. La figure~\ref{fig:archi} montre les dépendances : elles vont toujours dans le même sens, du bas vers le haut, et il n'y a pas de cycle.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       box/.style={draw, rounded corners=2pt, fill=#1, minimum height=0.7cm, minimum width=2.3cm, font=\small},
@@ -52,6 +52,6 @@ La distance, la normalisation et le protocole sont chacun une petite interface a
 
 \subsection{Compilation et tests}
 
-Un \texttt{Makefile} compile tout le projet avec \texttt{make} ; il trouve tout seul les fichiers, donc ajouter un \texttt{.cpp} dans \texttt{src/}, \texttt{apps/} ou \texttt{tests/} suffit. Quatre programmes sont produits : \texttt{check\_data} (lecture et normalisation), \texttt{experiments} (k-means, protocoles, courbes précision/rappel, 6/12/18 classes), \texttt{knn\_study} (étude du k-NN, du vote et de l'effet du protocole) et \texttt{svm\_study} (SVM). Avec l'option \texttt{--csv}, ils écrivent leurs résultats dans \texttt{results/}, et un petit script Python en tire les graphiques.
+Un \texttt{Makefile} compile tout le projet avec \texttt{make} ; il trouve tout seul les fichiers, donc ajouter un \texttt{.cpp} dans \texttt{src/}, \texttt{apps/} ou \texttt{tests/} suffit. Quatre programmes sont produits : \texttt{check\_data} (lecture et normalisation), \texttt{experiments} (k-means, protocoles, courbes précision/rappel, 6/12/18 classes), \texttt{knn\_study} (étude du k-NN, du vote et de l'effet du protocole) et \texttt{svm\_study} (SVM). Avec l'option \texttt{-{}-csv}, ils écrivent leurs résultats dans \texttt{results/}, et des scripts Python en tirent les graphiques.
 
-\texttt{make test} lance sept programmes de tests (environ 80 vérifications). Nous avons tenu à tester nos métriques sur les exercices corrigés du cours : la matrice de confusion de la slide~11 et la courbe précision/rappel de la slide~14 du chapitre «~Évaluation~» redonnent bien les valeurs attendues. Cela nous a rassurés sur les formules avant de les appliquer à nos propres résultats.
+\texttt{make test} lance sept programmes de tests (une centaine de vérifications). Nous avons tenu à tester nos métriques sur les exercices corrigés du cours : la matrice de confusion de la slide~11 et la courbe précision/rappel de la slide~14 du chapitre «~Évaluation~» redonnent bien les valeurs attendues. Cela nous a rassurés sur les formules avant de les appliquer à nos propres résultats.

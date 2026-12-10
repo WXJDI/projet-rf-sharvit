@@ -5,21 +5,20 @@
 
 Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (section~\ref{sec:protocole}). Nous avons donc refait l'étude sur 18 classes, avec deux questions : le taux change-t-il avec le protocole, et est-il stable d'un pli à l'autre ? Pour la seconde, le programme évalue chaque pli séparément (détail dans \nolinkurl{results/protocoles_4a.csv}) ; en LOO, un pli vaut 0 ou 100\,\%, donc cette dispersion n'a de sens que pour les k-fold.
 
-\begin{figure}[tbp]
+\paragraph{Plus d'apprentissage, meilleur taux.} Pour toutes les méthodes, le taux augmente quand on passe du 2-fold au 6-fold ou au LOO : +2,8 points pour ART, +4,6 pour SA et YNG, +2,3 pour le vote. Le k-NN dispose simplement de plus d'exemples : avec 6 formes d'apprentissage par classe, une forme un peu atypique a peu de chances d'avoir une «~sœur~» ressemblante. Entre le 6-fold et le LOO, en revanche, les chiffres ne bougent presque plus. Le 2-fold donne donc une estimation \emph{pessimiste}.
+
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.64\textwidth]{partie_a_protocoles_18}
+  \includegraphics[width=0.56\textwidth]{partie_a_protocoles_18}
   \caption{Effet du protocole sur 18 classes (barre : du pli le moins bon au meilleur).}
   \label{fig:proto18}
 \end{figure}
-
-
-\paragraph{Plus d'apprentissage, meilleur taux.} Pour toutes les méthodes, le taux augmente quand on passe du 2-fold au 6-fold ou au LOO : +2,8 points pour ART, +4,6 pour SA et YNG, +2,3 pour le vote. Le k-NN dispose simplement de plus d'exemples : avec 6 formes d'apprentissage par classe, une forme un peu atypique a peu de chances d'avoir une «~sœur~» ressemblante. Entre le 6-fold et le LOO, en revanche, les chiffres ne bougent presque plus. Le 2-fold donne donc une estimation \emph{pessimiste}.
 
 \paragraph{La dispersion entre plis.} L'écart-type entre plis augmente quand les plis rapetissent : en 4-fold, chaque pli ne teste que 54 formes, et une seule erreur fait varier le taux de près de 2 points. Pour SA, un pli du 4-fold donne 55,6\,\% et un autre 72,2\,\%. Avec un seul découpage apprentissage/test, nous aurions pu annoncer l'un ou l'autre chiffre : c'est pour cela qu'il vaut mieux tester toutes les formes (validation croisée ou LOO).
 
 \paragraph{Protocole et choix de k.} La figure~\ref{fig:kproto} montre que le protocole n'influence pas tous les réglages de la même façon. Avec $k=1$, les quatre protocoles donnent à peu près le même taux moyen (96,4 à 96,9\,\%). Avec $k=11$, le 2-fold tombe à 84,7\,\% contre 90,6\,\% en LOO. C'est cohérent avec l'explication de la section~\ref{sec:knn} : en 2-fold, il n'y a que 6 formes de la bonne classe, donc un vote sur 11 voisins est perdu d'avance pour beaucoup de formes. Le protocole peut donc changer \emph{le réglage que l'on choisit}, pas seulement le score final.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.46\textwidth]{partie_a_k_selon_protocole}
   \caption{Taux moyen du k-NN selon $k$ et le protocole (6 classes).}
@@ -30,7 +29,7 @@ Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (section~\
 
 \subsection{Passage de 6 à 12 puis 18 classes (4b)}
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \begin{minipage}[c]{0.5\textwidth}
     \centering
@@ -66,9 +65,9 @@ Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu, 
   \item \textbf{le vote} résiste le mieux (2,3 points de perte) et dépasse sur 18 classes chacun des descripteurs.
 \end{itemize}
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.36\textwidth]{cm_vote_18}
+  \includegraphics[width=0.31\textwidth]{cm_vote_18}
   \caption{Matrice de confusion du vote, 18 classes (en orange : les erreurs).}
   \label{fig:cmvote}
 \end{figure}
