@@ -7,7 +7,7 @@ Notre première version tenait dans quelques gros fichiers, avec un \texttt{main
 
 Le code (environ 2\,500 lignes pour la bibliothèque, 1\,000 pour les programmes et 450 pour les tests, sans compter libsvm) est rangé en modules, chacun avec une seule responsabilité. Les en-têtes sont dans \texttt{include/rf/<module>/} et les implémentations dans \texttt{src/<module>/}. La figure~\ref{fig:archi} montre les dépendances : elles vont toujours dans le même sens, du bas vers le haut, et il n'y a pas de cycle.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       box/.style={draw, rounded corners=2pt, fill=#1, minimum height=0.7cm, minimum width=2.3cm, font=\small},
