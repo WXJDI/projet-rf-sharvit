@@ -1,0 +1,56 @@
+\section{Un SVM pour comparer (étape 2d)}
+\label{sec:svm}
+
+Cette étape était facultative, mais nous voulions savoir si un classifieur qui \emph{apprend} fait mieux que le k-NN. Nous avons préféré un SVM à un MLP, qui risque d'apprendre par cœur une base de 72 à 216 formes.
+
+\subsection{Principe et intégration}
+
+Un SVM place la frontière entre deux classes le plus loin possible des exemples des deux côtés (marge maximale). $C$ règle le compromis entre une marge large et peu d'erreurs sur l'apprentissage. Avec le noyau RBF, $K(x,y) = e^{-\gamma\|x-y\|^2}$, la frontière peut être courbe, et $\gamma$ règle la portée de chaque exemple. Pour plusieurs classes, on entraîne un SVM par paire de classes (153 pour 18 classes), puis ils votent.
+
+Nous n'avons pas recodé l'optimisation : l'énoncé autorise un code existant, et nous avons utilisé \textbf{libsvm}\footnote{C.-C. Chang et C.-J. Lin, \emph{LIBSVM: a library for support vector machines}, ACM TIST, 2011. Code : \url{https://github.com/cjlin1/libsvm}, version 3.37.}, la bibliothèque de référence (un premier dépôt que nous avions regardé ne gérait que deux classes). Ses deux fichiers sont rangés à part, dans \texttt{third\_party/libsvm/}, et seul \texttt{SvmClassifier.cpp} les inclut : la classe expose \texttt{fit} et \texttt{predict} comme le k-NN, et le reste du projet ignore que libsvm existe. Il réutilise donc nos protocoles, notre normalisation apprise par pli (min-max, indispensable avec un noyau qui calcule une distance) et notre matrice de confusion.
+
+\subsection{Choix de $C$ et $\gamma$}
+
+Comme le conseille le guide de libsvm, nous avons cherché $C$ et $\gamma$ sur une grille de $7\times7$ puissances de 2. Nous avons aussi essayé un sixième «~descripteur~», \textbf{CONCAT}, qui met bout à bout les cinq vecteurs (203 composantes).
+
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.40\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{svm_etape_2d}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.57\textwidth}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3.2pt}
+    \begin{tabular}{l cc cc cc}
+    \toprule
+    & \multicolumn{2}{c}{6 classes} & \multicolumn{2}{c}{12 classes} & \multicolumn{2}{c}{18 classes} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    & SVM & 1-NN & SVM & 1-NN & SVM & 1-NN \\
+    \midrule
+    ART    & 98,61  & 100,00 & 95,83 & 95,83 & \textbf{94,44} & 92,13 \\
+    GFD    & 98,61  & 100,00 & 95,14 & 97,22 & 94,44 & \textbf{97,22} \\
+    SA     & 70,83  & 77,78  & 72,92 & 72,92 & \textbf{60,65} & 59,26 \\
+    YNG    & 100,00 & 97,22  & 96,53 & 90,97 & \textbf{87,04} & 85,19 \\
+    ZRK    & 98,61  & 97,22  & 97,92 & 96,53 & \textbf{93,06} & 91,67 \\
+    CONCAT & 98,61  & 98,61  & 96,53 & 97,22 & 96,76 & 96,76 \\
+    \midrule
+    Vote k-NN & \multicolumn{2}{c}{100,00} & \multicolumn{2}{c}{96,53} & \multicolumn{2}{c}{96,30} \\
+    \bottomrule
+  \end{tabular}
+  \end{minipage}
+  \caption{À gauche : taux du SVM selon $C$ et $\gamma$ (CONCAT, 6 classes, LOO). À droite : taux de reconnaissance (\%) en 4-fold stratifié ; SVM avec validation imbriquée, 1-NN en $L_2$ avec la normalisation adaptée (min-max pour CONCAT). Le 1-NN est égal ou un peu plus bas qu'en section~\ref{sec:etude}, qui utilisait le LOO.}
+  \label{fig:svm}
+\end{figure}
+
+La grille (figure~\ref{fig:svm}, à gauche) a une large zone à 99--100\,\% : le réglage n'a pas besoin d'être très fin. Avec $\gamma$ trop grand, chaque forme devient une île isolée et le taux tombe à 3\,\%. Les 0\,\% en haut à gauche nous ont d'abord fait croire à un bug. En fait, avec $C$ et $\gamma$ trop petits, le SVM répond toujours la classe qui a le plus d'exemples d'apprentissage ; or, en LOO, la classe de la forme testée a justement un exemple de moins que les autres, donc elle n'est jamais choisie. C'est un biais connu du LOO, que ce cas extrême rend visible.
+
+Annoncer le meilleur taux de cette grille serait le piège décrit en section~\ref{sec:etude}. Pour comparer, nous avons donc fait une \textbf{validation imbriquée} : dans chaque pli d'un 4-fold, $C$ et $\gamma$ sont choisis par un 3-fold sur les seules formes d'apprentissage, puis le SVM est testé sur le pli. Le réglage retenu change souvent d'un pli à l'autre : il existe beaucoup de bons réglages équivalents. Nous avons pris le 4-fold plutôt que le LOO parce que chaque pli demande 147 apprentissages.
+
+\subsection{Résultats}
+
+Le SVM ne bouleverse pas les résultats, mais la tendance est nette (figure~\ref{fig:svm}, à droite). Sur 6 classes, il n'apporte rien, et fait même moins bien sur SA (70,8 contre 77,8\,\%) : avec 9 formes d'apprentissage par classe, il a trop peu d'exemples pour placer ses frontières. Sur 18 classes, il bat le 1-NN pour quatre descripteurs sur cinq (+2,3 points pour ART, +1,9 pour YNG) ; seul GFD, avec ses 100 composantes, reste meilleur en 1-NN. Il ne sauve pas SA pour autant (60,7 au lieu de 59,3\,\%) : le problème vient bien du descripteur, pas du classifieur.
+
+Le meilleur résultat sur 18 classes est le SVM sur CONCAT (96,76\,\%, 7 erreurs dont 3 entre chameau et éléphant, comme pour le vote), à égalité avec le 1-NN sur CONCAT et juste devant le vote (96,30\,\%). Concaténer et voter sont deux façons de combiner les descripteurs qui arrivent au même point, mais le vote ne demande aucun réglage.

@@ -3,34 +3,34 @@
 
 \subsection{Comportement selon le protocole de test (4a)}
 
-Sur 6 classes, presque toutes les méthodes sont à 100\,\% quel que soit le protocole (tableau~\ref{tab:protocoles6}), ce qui ne permet pas de voir grand-chose. Nous avons donc fait l'étude sur 6 classes \emph{et} sur 18 classes, avec deux questions : le taux change-t-il avec le protocole, et le résultat est-il stable d'un pli à l'autre ? Pour la deuxième question, notre programme évalue chaque pli séparément et donne la moyenne, l'écart-type, le minimum et le maximum des taux par pli (le détail est dans \nolinkurl{results/protocoles_4a.csv}). En LOO, chaque pli ne contient qu'une forme et vaut 0 ou 100\,\%, donc cette dispersion n'a de sens que pour les k-fold.
+Sur 6 classes, presque tout est à 100\,\% quel que soit le protocole (tableau~\ref{tab:protocoles6}). Nous avons donc refait l'étude sur 18 classes, avec deux questions : le taux change-t-il avec le protocole, et est-il stable d'un pli à l'autre ? Pour la seconde, le programme évalue chaque pli séparément (détail dans \nolinkurl{results/protocoles_4a.csv}) ; en LOO, un pli vaut 0 ou 100\,\%, donc cette dispersion n'a de sens que pour les k-fold.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.86\textwidth]{partie_a_protocoles_18}
+  \includegraphics[width=0.64\textwidth]{partie_a_protocoles_18}
   \caption{Effet du protocole sur 18 classes. Le point est le taux sur l'ensemble des plis, la barre va du pli le moins bon au meilleur.}
   \label{fig:proto18}
 \end{figure}
 
 
-\paragraph{Plus d'apprentissage, meilleur taux.} Pour toutes les méthodes, le taux augmente quand on passe du 2-fold au 6-fold ou au LOO : +2,8 points pour ART, +4,6 pour SA et YNG, +2,3 pour le vote. Ce n'est pas que le classifieur devient meilleur : le k-NN dispose simplement de plus d'exemples pour trouver un voisin proche. Avec 6 formes d'apprentissage par classe seulement, une forme un peu atypique a peu de chances d'avoir une «~sœur~» ressemblante. En revanche, entre le 6-fold et le LOO, les chiffres ne bougent presque plus : à partir de 10 exemples par classe, en ajouter un ne change pas grand-chose. Le 2-fold donne donc une estimation \emph{pessimiste} des performances.
+\paragraph{Plus d'apprentissage, meilleur taux.} Pour toutes les méthodes, le taux augmente quand on passe du 2-fold au 6-fold ou au LOO : +2,8 points pour ART, +4,6 pour SA et YNG, +2,3 pour le vote. Le k-NN dispose simplement de plus d'exemples : avec 6 formes d'apprentissage par classe, une forme un peu atypique a peu de chances d'avoir une «~sœur~» ressemblante. Entre le 6-fold et le LOO, en revanche, les chiffres ne bougent presque plus. Le 2-fold donne donc une estimation \emph{pessimiste}.
 
-\paragraph{La dispersion entre plis.} L'écart-type entre plis augmente quand les plis rapetissent : en 4-fold, chaque pli ne teste que 54 formes, et une seule erreur fait varier le taux de près de 2 points. Pour SA, un pli du 4-fold donne 55,6\,\% et un autre 72,2\,\%. Si nous avions fait un seul découpage apprentissage/test, nous aurions pu annoncer l'un ou l'autre chiffre. C'est la principale raison qui nous fait préférer un protocole qui utilise toutes les formes en test (validation croisée ou LOO) à un simple découpage en deux.
+\paragraph{La dispersion entre plis.} L'écart-type entre plis augmente quand les plis rapetissent : en 4-fold, chaque pli ne teste que 54 formes, et une seule erreur fait varier le taux de près de 2 points. Pour SA, un pli du 4-fold donne 55,6\,\% et un autre 72,2\,\%. Avec un seul découpage apprentissage/test, nous aurions pu annoncer l'un ou l'autre chiffre : c'est pour cela qu'il vaut mieux tester toutes les formes (validation croisée ou LOO).
 
 \paragraph{Protocole et choix de k.} La figure~\ref{fig:kproto} montre que le protocole n'influence pas tous les réglages de la même façon. Avec $k=1$, les quatre protocoles donnent à peu près le même taux moyen (96,4 à 96,9\,\%). Avec $k=11$, le 2-fold tombe à 84,7\,\% contre 90,6\,\% en LOO. C'est cohérent avec l'explication de la section~\ref{sec:knn} : en 2-fold, il n'y a que 6 formes de la bonne classe, donc un vote sur 11 voisins est perdu d'avance pour beaucoup de formes. Le protocole peut donc changer \emph{le réglage que l'on choisit}, pas seulement le score final.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.58\textwidth]{partie_a_k_selon_protocole}
-  \caption{Taux moyen du k-NN (5 descripteurs) en fonction de $k$, pour chaque protocole (6 classes).}
+  \includegraphics[width=0.46\textwidth]{partie_a_k_selon_protocole}
+  \caption{Taux moyen du k-NN (5 descripteurs) selon $k$ et le protocole (6 classes).}
   \label{fig:kproto}
 \end{figure}
 
-\paragraph{Le piège du réglage «~optimisé~».} Sur 6 classes, le vote avec le meilleur réglage de chaque descripteur avait la plus grande unanimité. Sur 18 classes, il fait légèrement moins bien que le vote avec la normalisation adaptée (97,22\,\% contre 97,69\,\% en LOO). Ses réglages avaient été choisis sur les 6 premières classes, en regardant les résultats du LOO, et ils ne se transfèrent pas parfaitement. L'écart est faible (une forme sur 216), mais il illustre bien pourquoi on ne devrait pas choisir les réglages et mesurer la performance sur les mêmes données.
+\paragraph{Le piège du réglage «~optimisé~».} Sur 18 classes, le vote avec le meilleur réglage de chaque descripteur fait légèrement moins bien que le vote avec la normalisation adaptée (97,22 contre 97,69\,\% en LOO) : ses réglages, choisis en regardant le LOO sur 6 classes, ne se transfèrent pas parfaitement. L'écart est faible (une forme), mais il montre pourquoi il ne faut pas choisir les réglages et mesurer la performance sur les mêmes données.
 
 \subsection{Passage de 6 à 12 puis 18 classes (4b)}
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \begin{minipage}[c]{0.5\textwidth}
     \centering
@@ -58,7 +58,7 @@ Sur 6 classes, presque toutes les méthodes sont à 100\,\% quel que soit le pro
   \label{fig:4b}
 \end{figure}
 
-Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu : il y a plus de classes avec lesquelles se tromper, et certaines nouvelles classes ressemblent aux anciennes. Mais la baisse est très inégale :
+Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu, mais de façon très inégale :
 \begin{itemize}
   \item \textbf{GFD} est le plus stable (97,2\,\% sur 12 comme sur 18 classes). C'est le descripteur le plus riche (100 composantes) et il capte à la fois la forme globale et les détails du contour ;
   \item \textbf{SA} s'effondre : il perd plus de 21 points et ne reconnaît plus que 60\,\% des formes. Une signature angulaire de 20 valeurs ne suffit pas à séparer 18 classes dont beaucoup ont des silhouettes compactes ;
@@ -66,17 +66,16 @@ Tous les taux baissent quand le nombre de classes augmente, ce qui est attendu :
   \item \textbf{le vote} résiste le mieux, avec seulement 2,3 points de perte. Sur 18 classes, il fait mieux que chacun des descripteurs pris seul, alors que sur 6 classes il ne faisait qu'égaler les meilleurs.
 \end{itemize}
 
-Sur 18 classes, le vote ne fait que 5 erreurs sur 216 (matrice dans \nolinkurl{results/cm_vote_18_adaptee.csv}). Elles sont assez compréhensibles : un chameau (C4) classé éléphant (C8), deux oiseaux (C1) classés camion (C7) et tortue (C18), une fourche (C10) classée camion, et une forme C16 classée cœur (C14). Ce sont des formes proches en silhouette. Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
+Sur 18 classes, le vote ne fait que 5 erreurs sur 216 (matrice dans \nolinkurl{results/cm_vote_18_adaptee.csv}). Ce sont des formes proches en silhouette : un chameau (C4) classé éléphant (C8), deux oiseaux (C1) classés camion (C7) et tortue (C18), etc. Nous avons aussi vu apparaître des égalités de voix (3 cas sur 216 avec la normalisation adaptée, jusqu'à 8 en min-max) ; c'est la règle de départage qui a alors décidé.
 
 \subsection{Discussion (4c)}
 
-\paragraph{Impact des approches.} Sur cette base, le k-NN avec $k=1$ est difficile à battre : il est simple, sans apprentissage, et donne déjà 97\,\% avec GFD sur 18 classes. Le k-means montre que les classes forment de vrais groupes dans l'espace des descripteurs, puisqu'il les retrouve presque sans erreur sans aucune étiquette ; mais il dépend beaucoup de l'initialisation et de la normalisation, et échoue quand les classes se recouvrent (SA). Dans tous les cas, le choix du descripteur pèse bien plus que celui de la distance ou de $k$. Le vote est l'approche la plus fiable dès que le problème devient difficile : il compense les faiblesses d'un descripteur par les autres.
+\paragraph{Impact des approches.} Sur cette base, le k-NN avec $k=1$ est difficile à battre : il est simple, sans apprentissage, et donne déjà 97\,\% avec GFD sur 18 classes. Le k-means montre que les classes forment de vrais groupes dans l'espace des descripteurs, puisqu'il les retrouve presque sans erreur sans aucune étiquette ; mais il dépend beaucoup de l'initialisation et de la normalisation, et échoue quand les classes se recouvrent (SA). Dans tous les cas, le choix du descripteur pèse bien plus que celui de la distance ou de $k$. Le vote est l'approche la plus fiable dès que le problème devient difficile : il compense les faiblesses d'un descripteur par les autres. Le SVM (section~\ref{sec:svm}) fait un peu mieux que le 1-NN sur 18 classes, mais pas mieux que le vote, et demande beaucoup plus de calcul.
 
 \paragraph{Améliorations possibles.}
 \begin{itemize}
-  \item \textbf{Pondérer le vote.} SA a autant de poids que GFD alors qu'il est beaucoup moins fiable. On pourrait pondérer chaque descripteur par son taux mesuré sur l'apprentissage, ou essayer le vote sans SA.
-  \item \textbf{Choisir les réglages proprement.} Pour éviter le biais vu plus haut, il faudrait choisir $k$, la distance et la normalisation par une validation croisée \emph{interne} à l'apprentissage (validation imbriquée), puis mesurer le taux sur des formes jamais utilisées pour ce choix.
-  \item \textbf{Combiner les descripteurs autrement.} On pourrait concaténer les cinq vecteurs normalisés en un seul, ou pondérer les composantes (distance de Mahalanobis, sélection des composantes utiles).
-  \item \textbf{Un classifieur plus puissant.} Un SVM (étape 2d, facultative, que nous n'avons pas encore traitée) apprendrait des frontières entre classes plutôt que de comparer à des exemples. Il serait intéressant de voir s'il fait mieux que le k-NN sur les descripteurs faibles comme SA.
-  \item \textbf{Plus de données.} Avec 12 formes par classe, chaque forme compte énormément. On pourrait générer des formes supplémentaires par rotation, changement d'échelle ou petite déformation des images, puis recalculer les descripteurs.
+  \item \textbf{Pondérer le vote.} SA pèse autant que GFD alors qu'il est bien moins fiable : on pourrait pondérer chaque descripteur par son taux sur l'apprentissage.
+  \item \textbf{Choisir les réglages proprement.} Choisir $k$, la distance et la normalisation par une validation croisée \emph{interne} à l'apprentissage, comme nous l'avons fait pour le SVM, éviterait le biais vu plus haut.
+  \item \textbf{Combiner les descripteurs autrement.} La concaténation (CONCAT, section~\ref{sec:svm}) égale le vote ; on pourrait aller plus loin en pondérant les composantes (Mahalanobis, sélection des composantes utiles).
+  \item \textbf{Plus de données.} On pourrait générer des formes par rotation ou petite déformation des images, puis recalculer les descripteurs.
 \end{itemize}

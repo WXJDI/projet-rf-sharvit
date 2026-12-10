@@ -41,7 +41,7 @@ Sur 6 classes, le protocole change peu de chose, sauf pour SA, le descripteur le
   \item il est entièrement déterministe : il n'y a qu'une seule façon de faire un LOO, donc aucun hasard dans le résultat ;
   \item pour le k-NN, il ne coûte presque rien (il n'y a pas d'apprentissage à refaire, seulement des distances à calculer).
 \end{enumerate}
-Son défaut est connu : chaque test ne porte que sur une forme, donc on ne peut pas mesurer la stabilité d'un pli à l'autre. Nous utilisons donc aussi le 4-fold en complément, qui laisse 3 formes de test par classe et permet de voir la dispersion des résultats (section~\ref{sec:etude}).
+Son défaut : chaque test ne porte que sur une forme, donc on ne mesure pas la stabilité d'un pli à l'autre. Le 4-fold nous sert de complément pour voir cette dispersion (section~\ref{sec:etude}) et pour le SVM, plus coûteux à entraîner.
 
 Pour le k-means, la question se pose différemment : c'est une méthode non supervisée, on l'évalue d'abord sur toute la base, sans découpage. Nous l'avons quand même testé en k-fold pour voir s'il généralise (section~\ref{sec:kmeans}).
 
@@ -51,7 +51,7 @@ Pour tous les classifieurs, nous construisons une \textbf{matrice de confusion} 
 \begin{itemize}
   \item le \textbf{taux de reconnaissance} $T_{reco} = \frac{\text{formes bien classées}}{\text{total}}$ et le taux de confusion $1 - T_{reco}$ ;
   \item pour chaque classe $i$, la précision $P_i = \frac{VP_i}{VP_i+FP_i}$ et le rappel $R_i = \frac{VP_i}{VP_i+FN_i}$ ;
-  \item la \textbf{F-mesure} $F = \frac{2PR}{P+R}$, calculée à partir des moyennes $P$ et $R$ sur les classes (formule du cours). Nous affichons aussi la moyenne des $F_i$ par classe, qui est très proche.
+  \item la \textbf{F-mesure} $F = \frac{2PR}{P+R}$, calculée à partir des moyennes $P$ et $R$ sur les classes (formule du cours).
 \end{itemize}
 Sur notre base, toutes les classes ont le même effectif, donc la F-mesure suit de près le taux de reconnaissance. Elle devient intéressante quand les erreurs se concentrent sur quelques classes : une classe qui «~attire~» beaucoup de formes a une précision faible, ce que le taux global ne montre pas.
 

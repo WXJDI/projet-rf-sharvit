@@ -12,7 +12,7 @@ Avec cinq votants et six classes, il peut y avoir des égalités (par exemple 2 
 \end{itemize}
 
 
-Le programme compte aussi les cas d'égalité et les cas où les cinq descripteurs sont unanimes, ce qui permet de voir à quel point le vote «~travaille~».
+Le programme compte aussi les égalités et les cas où les cinq descripteurs sont unanimes.
 
 \subsection{Résultats sur 6 classes}
 
@@ -33,7 +33,7 @@ Le programme compte aussi les cas d'égalité et les cas où les cinq descripteu
   \label{tab:vote6}
 \end{table}
 
-Sur 6 classes, le vote est parfait dans presque toutes les configurations. Le chiffre intéressant est la colonne «~unanimes~» : les cinq descripteurs ne sont d'accord que pour 55 formes sur 72, et pourtant le vote ne se trompe jamais. Autrement dit, sur 17 formes, au moins un descripteur se trompe, mais jamais assez pour faire basculer la majorité. C'est exactement ce qu'on attend d'une combinaison : SA se trompe souvent, mais il est en minorité. Avec le meilleur réglage de chaque descripteur, l'unanimité monte à 61 formes, ce qui montre que chaque descripteur pris seul est devenu meilleur. Il n'y a aucune égalité sur 6 classes, donc la règle de départage n'a pas d'effet ici. Elle en aura sur 18 classes.
+Sur 6 classes, le vote est presque toujours parfait. Le chiffre intéressant est la colonne «~unanimes~» : les cinq descripteurs ne sont d'accord que pour 55 formes sur 72, et pourtant le vote ne se trompe jamais. Sur 17 formes, au moins un descripteur se trompe (souvent SA), mais jamais assez pour faire basculer la majorité. Il n'y a aucune égalité sur 6 classes : la règle de départage ne servira que sur 18 classes.
 
 \subsection{Courbes précision/rappel (3c)}
 
@@ -44,7 +44,7 @@ Pour tracer une courbe précision/rappel du vote, il ne suffit pas d'une classe 
   \item \textbf{CombSUM} : on additionne les distances, ramenées entre 0 et 1 pour chaque requête et chaque descripteur.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \begin{minipage}[c]{0.53\textwidth}
     \centering
@@ -76,4 +76,4 @@ Pour tracer une courbe précision/rappel du vote, il ne suffit pas d'une classe 
 
 Les courbes confirment le classement des descripteurs : ART et GFD bruts sont les meilleurs, YNG et ZRK suivent de près, et SA est très loin derrière (sa précision passe de 0,82 au rang 1 à 0,51 au rang 12). La fusion VoteTopK et la fusion CombSUM font mieux que le meilleur descripteur seul (AUC 0,931 et 0,936 contre 0,925 pour ART, figure~\ref{fig:pr}). Le gain est modeste, mais il est obtenu alors que SA, très mauvais, fait partie des votants. Borda fait moins bien : en additionnant les rangs, une forme très mal classée par SA est pénalisée autant que si tous les descripteurs la jugeaient mauvaise. CombSUM est moins sensible à ce problème, parce qu'il travaille sur les distances et pas sur les rangs : une petite différence de distance chez SA ne pèse pas beaucoup.
 
-La courbe a une forme particulière : la précision du vote VoteTopK reste au-dessus de 0,96 jusqu'au rang 10, puis chute au rang 12. C'est logique : il n'y a que 11 formes pertinentes par requête en LOO. Au rang 12, au moins une forme sur douze est donc forcément fausse, et la précision maximale est $11/12 \approx 0{,}92$.
+La précision de VoteTopK reste au-dessus de 0,96 jusqu'au rang 10, puis chute au rang 12 : avec 11 formes pertinentes par requête, la précision au rang 12 ne peut pas dépasser $11/12 \approx 0{,}92$.
