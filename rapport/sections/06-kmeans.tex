@@ -1,0 +1,59 @@
+\section{Les nuées dynamiques -- k-means (étape 2b)}
+\label{sec:kmeans}
+
+\subsection{Principe et implémentation}
+
+Le k-means regroupe les formes en $k$ groupes (\emph{clusters}) sans utiliser leur classe. On part de $k$ centres, on affecte chaque forme au centre le plus proche, on recalcule chaque centre comme la moyenne de son groupe, et on recommence jusqu'à ce que les affectations ne bougent plus. L'algorithme minimise la somme des carrés des écarts aux centres (SSE) vue en cours, mais il ne trouve qu'un minimum \emph{local}, qui dépend des centres de départ.
+
+Avec des centres tirés complètement au hasard, le résultat change d'une exécution à l'autre, et il arrive que deux centres tombent dans la même classe pendant qu'une autre classe n'en a aucun. Nous avons donc ajouté deux choses :
+\begin{itemize}
+  \item l'initialisation \textbf{k-means++} : le premier centre est tiré au hasard, et chaque centre suivant est tiré avec une probabilité proportionnelle au carré de sa distance aux centres déjà choisis. Les centres de départ sont ainsi bien répartis ;
+  \item \textbf{30 relances} avec des graines différentes : on garde la solution de plus petite SSE (au plus 100 itérations par relance).
+\end{itemize}
+
+\subsection{Évaluer un clustering}
+
+Le k-means renvoie des numéros de clusters, pas des classes : le cluster 0 n'a aucune raison de correspondre à la classe 1. Pour construire une matrice de confusion, il faut d'abord associer chaque cluster à une classe. Associer chaque cluster à sa classe majoritaire ne suffit pas, car deux clusters peuvent alors être associés à la même classe. Nous cherchons donc l'association un-pour-un qui maximise le nombre de formes bien placées, avec l'\textbf{algorithme hongrois}. Nous calculons ensuite :
+\begin{itemize}
+  \item la \textbf{pureté} : part des formes qui sont dans un cluster dominé par leur classe ;
+  \item l'\textbf{indice de Rand ajusté} (ARI), qui compte les paires de formes bien regroupées ou bien séparées, corrigé du hasard (0 pour un regroupement aléatoire, 1 pour un regroupement parfait) ;
+  \item l'\textbf{information mutuelle normalisée} (NMI) entre clusters et classes ;
+  \item la matrice de confusion, le taux de reconnaissance et la F-mesure après appariement.
+\end{itemize}
+
+\subsection{Résultats sur 6 classes}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\textwidth]{kmeans_6_classes}
+  \caption{k-means sur 6 classes : taux de reconnaissance après appariement selon la normalisation (à gauche) et choix de $k$ (à droite, pureté et ARI pour ART et YNG).}
+  \label{fig:kmeans}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l ccc ccc}
+    \toprule
+    & \multicolumn{3}{c}{$T_{reco}$ (\%)} & \multicolumn{3}{c}{ARI} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Descripteur & brut & min-max & z-score & brut & min-max & z-score \\
+    \midrule
+    ART & \textbf{98,61} & \textbf{98,61} & 77,78 & 0,966 & 0,966 & 0,742 \\
+    GFD & \textbf{97,22} & 62,50 & 61,11 & 0,930 & 0,626 & 0,502 \\
+    SA  & 47,22 & 47,22 & 40,28 & 0,358 & 0,347 & 0,142 \\
+    YNG & 73,61 & \textbf{95,83} & \textbf{95,83} & 0,700 & 0,900 & 0,900 \\
+    ZRK & 97,22 & \textbf{98,61} & 75,00 & 0,930 & 0,966 & 0,639 \\
+    \bottomrule
+  \end{tabular}
+  \caption{k-means ($k=6$, k-means++, 30 relances, $L_2$) sur les 72 formes des 6 premières classes.}
+  \label{tab:kmeans}
+\end{table}
+
+Le k-means s'en sort très bien avec ART, GFD, ZRK et YNG, à condition de bien choisir la normalisation : avec le bon réglage, ces quatre descripteurs retrouvent les 6 classes à une ou trois formes près, \textbf{sans jamais avoir vu les étiquettes}. On retrouve les mêmes tendances qu'avec le k-NN : GFD doit rester brut (il perd 35 points en min-max), YNG doit être normalisé (+22 points). Le z-score est presque toujours le moins bon choix. Il donne autant de poids aux composantes peu variables qu'aux autres, ce qui gêne un algorithme fondé sur la distance euclidienne.
+
+\textbf{SA est clairement le point faible.} Sa matrice de confusion (fichier \nolinkurl{results/cm_kmeans_6_SA.csv}) montre que l'oiseau (C1) tombe presque entièrement dans le cluster de l'os (C2), le chameau (C4) en grande partie aussi, et que 10 voitures (C5) sur 12 sont mêlées à la forme allongée C3. La signature angulaire décrit la distance du centre au contour : deux silhouettes allongées ou deux silhouettes «~rondes avec des pattes~» ont des signatures proches, même si elles n'ont rien à voir pour un humain.
+
+\paragraph{Choix de k.} Pour vérifier que $k=6$ est un choix raisonnable sans utiliser les étiquettes, nous avons fait varier $k$ de 4 à 12 (figure~\ref{fig:kmeans}, à droite). La SSE diminue toujours quand $k$ augmente, ce qui est normal, mais sans coude vraiment net : la méthode du coude seule ne permet pas de trancher. La pureté, elle, ne peut que monter avec $k$ : avec 12 clusters on peut atteindre 100\,\%, simplement parce que chaque classe est coupée en deux. C'est pour cela que l'ARI est plus parlant : il pénalise ce découpage excessif et atteint son maximum à $k=6$ pour tous les descripteurs sauf SA (0,966 pour ART, puis 0,877 à $k=8$). Pour SA, l'ARI continue de monter avec $k$ : ses classes sont tellement mélangées qu'aucun découpage en 6 groupes ne les retrouve.
+
+\paragraph{Généralisation.} Pour comparer avec les méthodes supervisées, nous avons aussi évalué le k-means en k-fold : les clusters et l'appariement sont appris sur les plis d'apprentissage, puis chaque forme de test prend la classe de son centre le plus proche. Avec la normalisation adaptée, ART reste à 97--99\,\% et YNG à 94--96\,\%. En revanche, GFD descend vers 90\,\% et ZRK varie entre 89 et 99\,\% selon le nombre de plis. Avec moins de formes, les centres sont moins bien placés, et un mauvais minimum local a plus d'effet.

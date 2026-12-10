@@ -3,6 +3,7 @@
 #   make         compile les programmes de apps/  -> build/check_data, build/experiments
 #   make run     compile puis lance les experiences
 #   make test    compile et lance les tests        -> build/tests/...
+#   make rapport compile le rapport LaTeX -> rapport/rapport.pdf (latexmk requis)
 #   make clean   supprime le dossier build/
 #
 # Sous Windows : utiliser `mingw32-make` (fourni avec MinGW/WinLibs) avec Git
@@ -33,7 +34,7 @@ APPS     := $(APP_SRC:apps/%.cpp=$(BUILD)/%$(EXE))
 TEST_SRC := $(wildcard tests/*.cpp)
 TESTS    := $(TEST_SRC:%.cpp=$(BUILD)/%$(EXE))
 
-.PHONY: all run test clean
+.PHONY: all run test clean rapport
 # Garde les .o intermediaires (sinon make les supprime et recompile a chaque fois)
 .SECONDARY:
 
@@ -55,6 +56,11 @@ run: $(BUILD)/experiments$(EXE)
 
 test: $(TESTS)
 	@for t in $(TESTS); do echo "== $$t"; ./$$t || exit 1; done
+
+# Rapport : compile dans rapport/build/ puis copie le PDF final dans rapport/
+rapport:
+	cd rapport && latexmk -pdf -interaction=nonstopmode -outdir=build main.tex
+	cp rapport/build/main.pdf rapport/rapport.pdf
 
 clean:
 	rm -rf $(BUILD)

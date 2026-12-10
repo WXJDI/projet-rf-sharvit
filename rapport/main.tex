@@ -1,0 +1,92 @@
+% Rapport du projet de Reconnaissance des Formes (M1 Informatique, 2026-2027)
+% Compilation : depuis le dossier rapport/, latexmk -pdf main.tex
+% (ou `make rapport` depuis la racine du projet)
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- Paquets
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2cm,bottom=2.1cm,left=2cm,right=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{titlesec}
+\titlespacing*{\paragraph}{0pt}{0.9ex plus 0.3ex}{0.8em}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% Les graphiques viennent directement du dossier results/ du projet
+\graphicspath{{figures/}{../results/}}
+
+% ---------------------------------------------------------------- Informations
+\newcommand{\etudiantA}{Wajdi Ben Ouirane}
+\newcommand{\etudiantB}{Bilal Khajob}
+\newcommand{\enseignant}{Laurent Wendling}
+\newcommand{\formation}{Master 1 Informatique -- parcours VMI}
+\newcommand{\annee}{Année universitaire 2026--2027}
+
+% ---------------------------------------------------------------- Mise en page
+\setlength{\parskip}{0.25em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\arraystretch}{1.12}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Projet RF -- SharvitB2}
+\fancyhead[R]{\small \etudiantA{} \& \etudiantB}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Extraits de code C++
+\definecolor{codefond}{RGB}{247,247,247}
+\definecolor{codecomm}{RGB}{90,120,90}
+\definecolor{codemot}{RGB}{30,60,150}
+\lstset{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codemot}\bfseries,
+  commentstyle=\color{codecomm}\itshape,
+  backgroundcolor=\color{codefond},
+  frame=single, rulecolor=\color{black!20},
+  numbers=left, numberstyle=\tiny\color{black!50}, numbersep=6pt,
+  xleftmargin=1.6em, framexleftmargin=1.4em,
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, aboveskip=0.4em, belowskip=0.2em,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1 {ç}{{\c c}}1
+}
+
+\begin{document}
+
+\input{sections/00-page-de-garde}
+
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+\vspace{0.8em}
+
+\input{sections/01-introduction}
+\input{sections/02-donnees}
+\input{sections/03-architecture}
+\input{sections/04-protocole}
+\input{sections/05-knn}
+\input{sections/06-kmeans}
+\input{sections/07-vote}
+\input{sections/08-etude}
+\input{sections/09-difficultes}
+\input{sections/10-conclusion}
+
+\end{document}
