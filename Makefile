@@ -11,7 +11,7 @@
 # Seuls les fichiers modifies sont recompiles.
 
 CXX      := g++
-CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Iinclude -MMD -MP
+CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Iinclude -Ithird_party -MMD -MP
 LDFLAGS  :=
 
 # -static : evite l'erreur de DLL libstdc++ au lancement sous Windows/MinGW
@@ -26,6 +26,8 @@ BUILD := build
 
 # Code de la bibliotheque : tous les .cpp de src/ (sous-dossiers compris)
 LIB_SRC := $(wildcard src/*/*.cpp)
+# Code externe (libsvm, licence BSD) : compile avec la bibliotheque, sans nos avertissements
+LIB_SRC += $(wildcard third_party/*/*.cpp)
 LIB_OBJ := $(LIB_SRC:%.cpp=$(BUILD)/%.o)
 
 # Un programme par fichier de apps/, un test par fichier de tests/
@@ -45,6 +47,9 @@ $(APPS): $(BUILD)/%$(EXE): $(BUILD)/apps/%.o $(LIB_OBJ)
 
 $(TESTS): $(BUILD)/tests/%$(EXE): $(BUILD)/tests/%.o $(LIB_OBJ)
 	$(CXX) $^ -o $@ $(LDFLAGS)
+
+# Le code de third_party/ n'est pas le notre : on n'affiche pas ses avertissements
+$(BUILD)/third_party/%.o: CXXFLAGS := -std=c++17 -O2 -w -MMD -MP
 
 # Compilation d'un .cpp en .o (le dossier de sortie est cree au besoin)
 $(BUILD)/%.o: %.cpp

@@ -43,6 +43,11 @@ private:
     int samplesPerClass_;
 };
 
+// Met bout a bout les vecteurs de plusieurs descripteurs d'une meme forme
+// (fusion "precoce" : un seul vecteur de 36+100+20+29+18 = 203 composantes).
+// Les datasets doivent decrire les memes formes dans le meme ordre.
+Dataset concatenate(const std::vector<Dataset>& datasets, const std::string& name = "CONCAT");
+
 }  // namespace rf
 
 #endif

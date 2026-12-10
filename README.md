@@ -24,6 +24,7 @@ Programmes :
 | `build/check_data [dossier] [nbClasses]` | Étape 1 : lecture des 5 descripteurs, vérification de la normalisation |
 | `build/experiments [dossier] [--csv]` | Étapes 2 à 4 : k-means, protocoles, courbes précision/rappel, 6/12/18 classes. `--csv` écrit les résultats dans `results/` |
 | `build/knn_study [dossier] [--csv]` | Partie A : choix de k et de la distance du k-NN (2a), vote avec les meilleurs réglages (2c), taux de reconnaissance et F-mesure (3b), effet du protocole sur 6 et 18 classes (4a). `--csv` écrit les résultats dans `results/` (sortie complète : `results/knn_study_sortie.txt`) |
+| `build/svm_study [dossier] [--csv]` | Étape 2d (facultative) : SVM à noyau RBF (libsvm). Grille de C et gamma sur 6 classes en LOO, puis comparaison SVM / 1-NN / vote sur 6, 12 et 18 classes en 4-fold, avec C et gamma choisis par validation imbriquée. Environ 30 s. `--csv` écrit `results/svm_*.csv` (sortie complète : `results/svm_study_sortie.txt`) |
 
 Graphiques de la partie A (Python, avec `pandas` et `matplotlib`) :
 
@@ -38,6 +39,13 @@ python scripts/plot_partie_a.py  # écrit results/partie_a_*.png
 | `partie_a_distances.png` | Comparaison des distances L1, L2, L3 (2a) |
 | `partie_a_k_selon_protocole.png` | Effet de k selon le protocole de test (4a) |
 | `partie_a_protocoles_18.png` | Effet du protocole sur 18 classes, avec la dispersion entre plis (4a) |
+
+Graphique du SVM :
+
+```bash
+build/svm_study --csv            # produit results/svm_grille_6.csv et svm_vs_knn.csv
+python scripts/plot_svm.py       # écrit results/svm_etape_2d.png (grille C x gamma)
+```
 
 ## Données
 
@@ -55,17 +63,21 @@ include/rf/            En-têtes (.h) : ce que chaque module propose
   preprocessing/       Normalizer : aucune, min-max, z-score
   distance/            DistanceMetric : L1, L2, Lp (Minkowski)
   protocol/            Splitter : Leave-One-Out, k-fold stratifié
-  classification/      KnnClassifier (k-NN), MajorityVote (règle de vote)
+  classification/      KnnClassifier (k-NN), MajorityVote (règle de vote),
+                       SvmClassifier (SVM, enveloppe de libsvm)
   clustering/          KMeans (k-means, k-means++)
   evaluation/          ConfusionMatrix, ClusteringEvaluation, PrecisionRecall
   experiment/          Évaluations complètes : k-NN et vote selon un protocole,
-                       résultats pli par pli (ProtocolStudy)
+                       résultats pli par pli (ProtocolStudy), SVM avec
+                       validation imbriquée (SvmExperiment)
 src/                   Implémentations (.cpp), même arborescence que include/rf/
 apps/                  Programmes (un fichier = un exécutable)
 tests/                 Tests (un fichier = un exécutable, lancés par `make test`)
 scripts/               Scripts Python des graphiques
 rapport/               Rapport LaTeX (main.tex, sections/, figures/) et rapport.pdf
 results/               Résultats des expériences (CSV, graphiques)
+third_party/libsvm/    libsvm 3.37 (C.-C. Chang et C.-J. Lin), licence BSD dans
+                       COPYRIGHT ; code externe, non modifié
 docs/                  Cours, énoncé, organisation (PDF non versionnés)
 data/                  Base SharvitB2 (non versionnée)
 build/                 Fichiers compilés (non versionnés)
@@ -92,6 +104,9 @@ Ajouter un fichier `.cpp` dans un sous-dossier de `src/`, dans `apps/` ou dans
 - **Pas de fuite d'information.** Une normalisation s'apprend (`fit`) sur
   l'ensemble d'apprentissage seulement, puis s'applique (`transform`) à
   l'apprentissage et au test (`prepareFold`).
+- **Code externe isolé.** libsvm n'est inclus que par `SvmClassifier.cpp`
+  (idiome pimpl) : le reste du projet ne voit qu'un classifieur avec `fit` et
+  `predict`, comme le k-NN.
 - Noms de code en anglais, commentaires en français. Tout est dans l'espace de
   noms `rf`.
 

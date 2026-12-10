@@ -19,3 +19,12 @@ __MACOSX/
 # Rapport LaTeX : les fichiers de compilation vont dans rapport/build/ (ignore),
 # seul le PDF final est versionne
 !rapport/rapport.pdf
+
+# Fichiers temporaires de LaTeX si le rapport est compile hors de rapport/build/
+rapport/*.aux
+rapport/*.fdb_latexmk
+rapport/*.fls
+rapport/*.log
+rapport/*.out
+rapport/*.synctex.gz
+rapport/*.toc
